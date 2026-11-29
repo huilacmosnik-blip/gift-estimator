@@ -10,7 +10,7 @@
 body{background:#09090b;color:#f4f4f5;padding:14px;max-width:460px;margin:0 auto;min-height:100vh}
 .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .logo{font-size:18px;font-weight:800;background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:#18181b;border:1px solid #27272a;color:#60a5fa}
+.badge{font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;background:#18181b;border:1px solid #2b2b35;color:#60a5fa;cursor:pointer}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#121215;padding:4px;border-radius:14px;border:1px solid #222228;margin-bottom:12px}
 .tbtn{padding:9px;border:none;border-radius:10px;background:transparent;color:#71717a;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
 .tbtn.act-ton{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
@@ -46,7 +46,7 @@ select:focus,input:focus{border-color:#3b82f6}
 <body>
 <div class="hdr">
   <div class="logo">Gift Estimator Pro</div>
-  <div class="badge" id="rateBadge">Загрузка TON...</div>
+  <div class="badge" id="rateBadge" title="Нажми, чтобы задать курс вручную">Загрузка TON...</div>
 </div>
 
 <div class="tabs">
@@ -124,11 +124,52 @@ select:focus,input:focus{border-color:#3b82f6}
 </div>
 
 <button class="rst" onclick="resetVals()">Сбросить цены текущей вкладки</button>
+<div class="card">
+  <div class="lbl"><span>3. Атрибуты: Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
+  <div class="inp-wrap">
+    <input type="number" id="inpNum" placeholder="🔢 Номер минта (напр. 1, 77, 777, 1000)" min="1" oninput="calc()">
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="lbl"><span>Фон (80+ цветов)</span><span id="cntB">Все</span></div>
+      <input type="text" class="srch" id="qBg" placeholder="🔍 Поиск фона..." oninput="fList('bg')">
+      <select id="selBg" onchange="calc()"></select>
+    </div>
+    <div>
+      <div class="lbl"><span>Узор / Symbol</span><span id="cntP">Все</span></div>
+      <input type="text" class="srch" id="qPat" placeholder="🔍 Поиск узора..." oninput="fList('pat')">
+      <select id="selPat" onchange="calc()"></select>
+    </div>
+  </div>
+
+  <label class="chk">
+    <input type="checkbox" id="chkMono" onchange="calc()">
+    <span>⚫ Полный монохром (модель в цвет фона +35%)</span>
+  </label>
+</div>
+
+<div class="res">
+  <div class="res-top">
+    <span style="font-size:11px;color:#9ca3af;font-weight:700">ИТОГОВАЯ ОЦЕНКА</span>
+    <span class="tag tag-mid" id="verdict">Введи флор</span>
+  </div>
+  <div class="big-val" id="fairVal">0 TON</div>
+  <div id="fiatVal" style="font-size:13px;color:#60a5fa;font-weight:700;margin-bottom:10px">≈ 0 ₽ ($0.00)</div>
+  <div class="rows">
+    <div class="row"><span>Бонус за номер/фон/узор:</span><span id="bonusVal">+0 TON</span></div>
+    <div class="row"><span>Комиссия площадки (<span id="resFeeP">5</span>%):</span><span id="feeVal">-0 TON</span></div>
+    <div class="row"><span>На руки после продажи:</span><span id="netVal">0 TON</span></div>
+    <div class="row"><span>Чистый профит:</span><span id="profVal">0 TON</span></div>
+  </div>
+</div>
+
+<button class="rst" onclick="resetVals()">Сбросить цены текущей вкладки</button>
 <script>
 const tg = window.Telegram?.WebApp;
 if(tg){ try{ tg.expand(); tg.setHeaderColor('#09090b'); tg.setBackgroundColor('#09090b'); }catch(e){} }
 
-const GIFTS = [
+const GIFTS = new Array(
   "Plush Pepe","Algorithm Cup","Intelligence Cup","Heart Locket","Resistance Dog","Durov's Cap",
   "Scared Cat","Precious Peach","Durov's Glasses","Heroic Helmet","Mighty Arm","Nail Bracelet",
   "Astral Shard","Loot Bag","Westside Sign","Perfume Bottle","Artisan Brick","Ion Gem",
@@ -150,9 +191,9 @@ const GIFTS = [
   "Spring Basket","Spy Agaric","Stellar Rocket","Surge Board","Swag Bag","Telegram Pin",
   "Vice Cream","Victory Medal","Whip Cupcake","B-Day Cake","Cookie Heart","Crystal Heart",
   "Gold Bicep","TG Backpack","Statue of Liberty","Redo"
-];
+);
 
-const BGS = [
+const BGS = new Array(
   {n:"Без фона / Обычный (+0%)",b:0},{n:"Onyx Black (+45%)",b:45},{n:"Black (+40%)",b:40},
   {n:"Midnight Blue (+25%)",b:25},{n:"Cyberpunk (+25%)",b:25},{n:"Satin Gold (+25%)",b:25},
   {n:"Pure Gold (+25%)",b:25},{n:"Dark Lilac (+20%)",b:20},{n:"Deep Cyan (+15%)",b:15},
@@ -181,8 +222,8 @@ const BGS = [
   {n:"Sapphire (+5%)",b:5},{n:"Seal Brown (+5%)",b:5},{n:"Shamrock Green (+5%)",b:5},
   {n:"Sky Blue (+5%)",b:5},{n:"Steel Grey (+5%)",b:5},{n:"Strawberry (+5%)",b:5},
   {n:"Tactical Pine (+5%)",b:5},{n:"Tomato (+5%)",b:5},{n:"Turquoise (+5%)",b:5}
-];
-const PATS = [
+);
+const PATS = new Array(
   {n:"Без узора / Обычный (+0%)",b:0},{n:"Bitcoin / BTC (+25%)",b:25},{n:"TON Crystal (+25%)",b:25},
   {n:"Telegram Plane (+20%)",b:20},{n:"Crown / Корона (+20%)",b:20},{n:"Diamond / Алмаз (+20%)",b:20},
   {n:"Pepe Frog (+25%)",b:25},{n:"Skull / Череп (+15%)",b:15},{n:"Illuminati / Глаз (+15%)",b:15},
@@ -194,25 +235,30 @@ const PATS = [
   {n:"Cherry / Вишня (+5%)",b:5},{n:"Snowflake / Снежинка (+5%)",b:5},{n:"Music Note (+5%)",b:5},
   {n:"Anchor / Якорь (+5%)",b:5},{n:"Compass / Компас (+5%)",b:5},{n:"Key / Ключ (+5%)",b:5},
   {n:"Hourglass / Песочные часы (+5%)",b:5},{n:"Dice / Кубики (+5%)",b:5},{n:"Chess Knight (+5%)",b:5}
-];
+);
 
-let mode = 'ton', feePct = 5, customFee = false, tonRub = 480, tonUsd = 5.0, starRub = 1.8;
-let store = JSON.parse(localStorage.getItem('nft_est_v6')) || {
+let mode = 'ton', feePct = 5, customFee = false, tonRub = 79.0, tonUsd = 0.96, starRub = 1.65;
+let store = JSON.parse(localStorage.getItem('nft_est_v7')) || {
   ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: ''
 };
 
 async function fetchRates(){
   const b = document.getElementById('rateBadge');
+  b.onclick = () => {
+    let v = prompt('Введи свой курс 1 TON в рублях:', tonRub.toFixed(1));
+    if(v && cleanNum(v) > 0){ tonRub = cleanNum(v); tonUsd = tonRub / 82; b.innerText = `1 TON = ${tonRub.toFixed(1)} ₽ ✏️`; calc(); }
+  };
   try {
-    const r = await fetch('https://coingecko.com');
-    const d = await r.json();
-    if(d['the-open-network']){
-      tonRub = d['the-open-network'].rub;
-      tonUsd = d['the-open-network'].usd;
-      b.innerText = `1 TON = ${Math.round(tonRub)} ₽ ($${tonUsd.toFixed(2)})`;
-      calc();
-    }
-  } catch(e){ b.innerText = `1 TON ≈ ${tonRub} ₽`; }
+    const [rTon, rRub] = await Promise.all([
+      fetch('https://okx.com').then(r=>r.json()),
+      fetch('https://er-api.com').then(r=>r.json())
+    ]);
+    let usd = parseFloat(rTon?.data?.at(0)?.last) || 0.96;
+    let usdRub = parseFloat(rRub?.rates?.RUB) || 82.0;
+    tonUsd = usd; tonRub = usd * usdRub;
+    b.innerText = `1 TON = ${tonRub.toFixed(1)} ₽ ($${tonUsd.toFixed(2)})`;
+    calc();
+  } catch(e){ b.innerText = `1 TON ≈ ${tonRub} ₽ ($${tonUsd})`; }
 }
 
 function fList(type){
@@ -294,13 +340,13 @@ function saveCalc(){
   store[mode].floor = document.getElementById('inpFloor').value;
   store[mode].buy = document.getElementById('inpBuy').value;
   if(customFee) store.cfee = document.getElementById('inpFee').value;
-  localStorage.setItem('nft_est_v6', JSON.stringify(store));
+  localStorage.setItem('nft_est_v7', JSON.stringify(store));
   calc();
 }
 
 function resetVals(){
   store[mode] = { floor: '', buy: '' };
-  localStorage.setItem('nft_est_v6', JSON.stringify(store));
+  localStorage.setItem('nft_est_v7', JSON.stringify(store));
   document.getElementById('inpFloor').value = '';
   document.getElementById('inpBuy').value = '';
   calc();
