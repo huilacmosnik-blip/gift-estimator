@@ -10,7 +10,7 @@
 body{background:#09090b;color:#f4f4f5;padding:14px;max-width:460px;margin:0 auto;min-height:100vh}
 .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .logo{font-size:18px;font-weight:800;background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:#18181b;border:1px solid #27272a;color:#a1a1aa}
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:#18181b;border:1px solid #27272a;color:#60a5fa}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#121215;padding:4px;border-radius:14px;border:1px solid #222228;margin-bottom:12px}
 .tbtn{padding:9px;border:none;border-radius:10px;background:transparent;color:#71717a;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
 .tbtn.act-ton{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
@@ -34,7 +34,7 @@ select:focus,input:focus{border-color:#3b82f6}
 .tag-good{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)}
 .tag-mid{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.3)}
 .tag-bad{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
-.big-val{font-size:26px;font-weight:900;margin-bottom:10px}
+.big-val{font-size:26px;font-weight:900;margin-bottom:2px}
 .rows{border-top:1px solid #22222a;padding-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px}
 .row{display:flex;justify-content:space-between}
 .row span:first-child{color:#9ca3af}
@@ -46,7 +46,7 @@ select:focus,input:focus{border-color:#3b82f6}
 <body>
 <div class="hdr">
   <div class="logo">Gift Estimator Pro</div>
-  <div class="badge" id="modeBadge">Toncoin</div>
+  <div class="badge" id="rateBadge">Загрузка TON...</div>
 </div>
 
 <div class="tabs">
@@ -114,6 +114,7 @@ select:focus,input:focus{border-color:#3b82f6}
     <span class="tag tag-mid" id="verdict">Введи флор</span>
   </div>
   <div class="big-val" id="fairVal">0 TON</div>
+  <div id="fiatVal" style="font-size:13px;color:#60a5fa;font-weight:700;margin-bottom:10px">≈ 0 ₽ ($0.00)</div>
   <div class="rows">
     <div class="row"><span>Бонус за номер/фон/узор:</span><span id="bonusVal">+0 TON</span></div>
     <div class="row"><span>Комиссия площадки (<span id="resFeeP">5</span>%):</span><span id="feeVal">-0 TON</span></div>
@@ -195,49 +196,56 @@ const PATS = [
   {n:"Hourglass / Песочные часы (+5%)",b:5},{n:"Dice / Кубики (+5%)",b:5},{n:"Chess Knight (+5%)",b:5}
 ];
 
-let mode = 'ton', feePct = 5, customFee = false;
-let store = JSON.parse(localStorage.getItem('nft_est_v5')) || {
+let mode = 'ton', feePct = 5, customFee = false, tonRub = 480, tonUsd = 5.0, starRub = 1.8;
+let store = JSON.parse(localStorage.getItem('nft_est_v6')) || {
   ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: ''
 };
 
+async function fetchRates(){
+  const b = document.getElementById('rateBadge');
+  try {
+    const r = await fetch('https://coingecko.com');
+    const d = await r.json();
+    if(d['the-open-network']){
+      tonRub = d['the-open-network'].rub;
+      tonUsd = d['the-open-network'].usd;
+      b.innerText = `1 TON = ${Math.round(tonRub)} ₽ ($${tonUsd.toFixed(2)})`;
+      calc();
+    }
+  } catch(e){ b.innerText = `1 TON ≈ ${tonRub} ₽`; }
+}
+
 function fList(type){
   if(type==='gift'){
-    let q = document.getElementById('qGift').value.toLowerCase().trim();
-    let s = document.getElementById('selGift'), v = s.value;
+    let q = document.getElementById('qGift').value.toLowerCase().trim(), s = document.getElementById('selGift'), v = s.value;
     let arr = GIFTS.filter(x => x.toLowerCase().includes(q));
     s.innerHTML = arr.map(x => `<option value="${x}">${x}</option>`).join('');
     if(arr.includes(v)) s.value = v;
     document.getElementById('cntG').innerText = arr.length + ' шт.';
   } else if(type==='bg'){
-    let q = document.getElementById('qBg').value.toLowerCase().trim();
-    let s = document.getElementById('selBg'), v = s.value;
+    let q = document.getElementById('qBg').value.toLowerCase().trim(), s = document.getElementById('selBg'), v = s.value;
     let arr = BGS.filter(x => x.n.toLowerCase().includes(q));
     s.innerHTML = arr.map(x => `<option value="${x.b}">${x.n}</option>`).join('');
     if(arr.some(x=>String(x.b)===v)) s.value = v;
     document.getElementById('cntB').innerText = arr.length;
   } else {
-    let q = document.getElementById('qPat').value.toLowerCase().trim();
-    let s = document.getElementById('selPat'), v = s.value;
+    let q = document.getElementById('qPat').value.toLowerCase().trim(), s = document.getElementById('selPat'), v = s.value;
     let arr = PATS.filter(x => x.n.toLowerCase().includes(q));
     s.innerHTML = arr.map(x => `<option value="${x.b}">${x.n}</option>`).join('');
     if(arr.some(x=>String(x.b)===v)) s.value = v;
     document.getElementById('cntP').innerText = arr.length;
   }
 }
-
 function setFee(p, el){
   document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('act'));
   el.classList.add('act');
   if(p === -1){
-    customFee = true;
-    document.getElementById('custFeeWrap').style.display = 'block';
+    customFee = true; document.getElementById('custFeeWrap').style.display = 'block';
     document.getElementById('inpFee').value = store.cfee;
-  } else {
-    customFee = false; feePct = p;
-    document.getElementById('custFeeWrap').style.display = 'none';
-  }
+  } else { customFee = false; feePct = p; document.getElementById('custFeeWrap').style.display = 'none'; }
   calc();
 }
+
 function cleanNum(val){
   if(!val) return 0;
   let s = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, '');
@@ -250,6 +258,12 @@ function cleanNum(val){
 function fmt(n){
   if(mode === 'star') return Math.round(n).toLocaleString('ru-RU') + ' ⭐';
   return (Math.round(n * 100) / 100).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' TON';
+}
+
+function toFiat(val){
+  let rub = mode === 'ton' ? val * tonRub : val * starRub;
+  let usd = mode === 'ton' ? val * tonUsd : (val * starRub) / (tonRub / tonUsd);
+  return `≈ ${Math.round(rub).toLocaleString('ru-RU')} ₽ ($${usd.toFixed(2)})`;
 }
 
 function getNumBonus(n){
@@ -268,7 +282,6 @@ function setMode(m){
   mode = m;
   document.getElementById('tabTon').className = 'tbtn' + (m==='ton' ? ' act-ton' : '');
   document.getElementById('tabStar').className = 'tbtn' + (m==='star' ? ' act-star' : '');
-  document.getElementById('modeBadge').innerText = m==='ton' ? 'Toncoin' : 'Stars ⭐';
   document.getElementById('lblFloor').innerText = m==='ton' ? 'Флор (TON)' : 'Флор (Stars)';
   document.getElementById('uFloor').innerText = m==='ton' ? 'TON' : '⭐';
   document.getElementById('uBuy').innerText = m==='ton' ? 'TON' : '⭐';
@@ -281,13 +294,13 @@ function saveCalc(){
   store[mode].floor = document.getElementById('inpFloor').value;
   store[mode].buy = document.getElementById('inpBuy').value;
   if(customFee) store.cfee = document.getElementById('inpFee').value;
-  localStorage.setItem('nft_est_v5', JSON.stringify(store));
+  localStorage.setItem('nft_est_v6', JSON.stringify(store));
   calc();
 }
 
 function resetVals(){
   store[mode] = { floor: '', buy: '' };
-  localStorage.setItem('nft_est_v5', JSON.stringify(store));
+  localStorage.setItem('nft_est_v6', JSON.stringify(store));
   document.getElementById('inpFloor').value = '';
   document.getElementById('inpBuy').value = '';
   calc();
@@ -309,6 +322,7 @@ function calc(){
 
   let bonus = fl * (totalPct / 100), fair = fl + bonus, fee = fair * (activeFee / 100), net = fair - fee;
   document.getElementById('fairVal').innerText = fmt(fair);
+  document.getElementById('fiatVal').innerText = toFiat(fair);
   document.getElementById('bonusVal').innerText = '+' + fmt(bonus);
   document.getElementById('feeVal').innerText = '-' + fmt(fee);
   document.getElementById('netVal').innerText = fmt(net);
@@ -318,14 +332,15 @@ function calc(){
   if(buy <= 0){ pEl.innerText = 'Укажи покупку'; pEl.className = ''; vEl.innerText = 'Оценка готова'; vEl.className = 'tag tag-good'; return; }
 
   let profit = net - buy;
-  pEl.innerText = (profit >= 0 ? '+' : '') + fmt(profit);
+  let profRub = Math.round(mode === 'ton' ? profit * tonRub : profit * starRub);
+  pEl.innerText = `${profit >= 0 ? '+' : ''}${fmt(profit)} (${profRub >= 0 ? '+' : ''}${profRub.toLocaleString('ru-RU')} ₽)`;
   pEl.className = profit >= 0 ? 'pos' : 'neg';
   if(profit > 0){ vEl.innerText = '🔥 Выгодно брать'; vEl.className = 'tag tag-good'; }
   else if(buy <= fair){ vEl.innerText = '⚖️ В ноль / По рынку'; vEl.className = 'tag tag-mid'; }
   else { vEl.innerText = '❌ Оверпрайс'; vEl.className = 'tag tag-bad'; }
 }
 
-fList('gift'); fList('bg'); fList('pat'); setMode('ton');
+fList('gift'); fList('bg'); fList('pat'); setMode('ton'); fetchRates();
 </script>
 </body>
 </html>
