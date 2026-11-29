@@ -64,9 +64,9 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
   </div>
 
   <div class="card">
-    <div class="lbl"><span>1. Подарок и цены</span><span id="cntG">Все</span></div>
-    <input type="text" class="srch" id="qGift" placeholder="🔍 Поиск подарка..." oninput="fList('gift')">
-    <div class="inp-wrap"><select id="selGift" onchange="calc()"></select></div>
+    <div class="lbl"><span>1. Коллекция подарка</span><span id="cntG">Все</span></div>
+    <input type="text" class="srch" id="qGift" placeholder="🔍 Поиск подарка (Snoop Dogg, Pepe, Cap...)" oninput="fList('gift')">
+    <div class="inp-wrap"><select id="selGift" onchange="onGiftChange()"></select></div>
 
     <div class="grid2">
       <div>
@@ -92,11 +92,11 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
     </div>
   </div>
   <div class="card">
-    <div class="lbl"><span>3. Модель, Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
+    <div class="lbl"><span>3. Модель коллекции, Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
     <div class="grid2">
       <div>
-        <div class="lbl"><span>Модель / Скин</span><span id="cntM">Все</span></div>
-        <input type="text" class="srch" id="qMod" placeholder="🔍 Поиск модели..." oninput="fList('mod')">
+        <div class="lbl"><span>Модель (скин)</span><span id="cntM">Все</span></div>
+        <input type="text" class="srch" id="qMod" placeholder="🔍 Green Light, Gold..." oninput="fList('mod')">
         <select id="selMod" onchange="calc()"></select>
       </div>
       <div>
@@ -137,8 +137,8 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
 
 <div id="pgMods" class="page">
   <div class="card" style="padding:12px">
-    <input type="text" class="srch" style="margin-bottom:8px" id="qModTab" placeholder="🔍 Найти модель (Gold, Black, X-Ray, Pepe...)" oninput="renderMods()">
-    <div style="font-size:11px;color:#9ca3af;margin-bottom:8px">Нажми на любую модель — она сразу применится в калькуляторе:</div>
+    <input type="text" class="srch" style="margin-bottom:8px" id="qModTab" placeholder="🔍 Поиск модели по всем коллекциям (Green Light, Durov, X-Ray...)" oninput="renderMods()">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:8px">Нажми на любую модель — она сама выберет нужный подарок и откроет расчёт:</div>
     <div id="modList"></div>
   </div>
 </div>
@@ -146,15 +146,67 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
 const tg = window.Telegram?.WebApp;
 if(tg){ try{ tg.expand(); tg.setHeaderColor('#09090b'); tg.setBackgroundColor('#09090b'); }catch(e){} }
 
+const GIFT_MODELS = {
+  "Snoop Dogg": [
+    {n:"Classic Snoop (+0%)",b:0},{n:"Green Light (+85%)",b:85},{n:"Gold Chain (+70%)",b:70},
+    {n:"Platinum Dogg (+65%)",b:65},{n:"Westside Blue (+45%)",b:45},{n:"Cyber Snoop (+55%)",b:55},
+    {n:"Gangsta Black (+60%)",b:60},{n:"Lowrider Edition (+50%)",b:50},{n:"Smoke Haze (+35%)",b:35},
+    {n:"Red Bandana (+30%)",b:30},{n:"Emerald Boss (+40%)",b:40},{n:"Silver Mic (+20%)",b:20}
+  ],
+  "Plush Pepe": [
+    {n:"Classic Green (+0%)",b:0},{n:"Pepe Durov (+130%)",b:130},{n:"Golden Pepe (+115%)",b:115},
+    {n:"Bitcoin Pepe (+100%)",b:100},{n:"Matrix Pepe (+90%)",b:90},{n:"X-Ray Pepe (+95%)",b:95},
+    {n:"Onyx Black (+105%)",b:105},{n:"Diamond Pepe (+110%)",b:110},{n:"Cyberpunk (+75%)",b:75},
+    {n:"Zombie Pepe (+60%)",b:60},{n:"Samurai Pepe (+55%)",b:55},{n:"Ghost Pepe (+65%)",b:65},
+    {n:"Pink Plush (+35%)",b:35},{n:"Ice Pepe (+40%)",b:40},{n:"Lava Pepe (+40%)",b:40}
+  ],
+  "Durov's Cap": [
+    {n:"Classic Black (+0%)",b:0},{n:"Resistance Dog (+120%)",b:120},{n:"Pure Gold (+105%)",b:105},
+    {n:"TON Diamond (+100%)",b:100},{n:"Telegram Blue (+70%)",b:70},{n:"Captain White (+65%)",b:65},
+    {n:"Cyber Visor (+60%)",b:60},{n:"Matrix Code (+65%)",b:65},{n:"Crimson Red (+45%)",b:45},
+    {n:"Camo Tactical (+30%)",b:30},{n:"Silver Foil (+25%)",b:25}
+  ],
+  "Scared Cat": [
+    {n:"Classic Ginger (+0%)",b:0},{n:"Onyx Black Cat (+85%)",b:85},{n:"Golden Sphinx (+95%)",b:95},
+    {n:"Cheshire Neon (+75%)",b:75},{n:"Cyber Cat (+65%)",b:65},{n:"Ghost Kitty (+60%)",b:60},
+    {n:"Diamond Paw (+80%)",b:80},{n:"Alien Cat (+55%)",b:55},{n:"Zombie Cat (+45%)",b:45},
+    {n:"White Persian (+35%)",b:35},{n:"Ice Cat (+30%)",b:30}
+  ],
+  "Precious Peach": [
+    {n:"Classic Peach (+0%)",b:0},{n:"Pure Gold (+95%)",b:95},{n:"Crystal Diamond (+100%)",b:100},
+    {n:"Black Obsidian (+85%)",b:85},{n:"Neon Cyber (+60%)",b:60},{n:"Emerald Jade (+55%)",b:55},
+    {n:"Ruby Red (+50%)",b:50},{n:"Ice Frozen (+35%)",b:35},{n:"Silver Chrome (+25%)",b:25}
+  ],
+  "Vintage Cigar": [
+    {n:"Classic Cuban (+0%)",b:0},{n:"Gold Leaf (+95%)",b:95},{n:"Snoop Green (+85%)",b:85},
+    {n:"Black Onyx (+80%)",b:80},{n:"Diamond Ash (+90%)",b:90},{n:"Cyber Smoke (+60%)",b:60},
+    {n:"Royal Purple (+45%)",b:45},{n:"Silver Foil (+25%)",b:25}
+  ],
+  "Khabib's Papakha": [
+    {n:"Classic White (+0%)",b:0},{n:"Champion Gold (+100%)",b:100},{n:"Black Dagestan (+85%)",b:85},
+    {n:"Eagle Edition (+75%)",b:75},{n:"Diamond Fleece (+90%)",b:90},{n:"Silver Grey (+35%)",b:35}
+  ]
+};
+
+const UNIVERSAL_MODELS = [
+  {n:"Обычная модель 3–5% (+0%)",b:0},{n:"Ультра-редкая 0.2% (+150%)",b:150},
+  {n:"Легендарная 0.5% (+100%)",b:100},{n:"Эпическая 1% (+60%)",b:60},
+  {n:"Редкая 1.5–2% (+30%)",b:30},{n:"Pure Gold / Золото (+105%)",b:105},
+  {n:"Diamond / Бриллиант (+105%)",b:105},{n:"Onyx / Чёрная (+95%)",b:95},
+  {n:"X-Ray / Рентген (+90%)",b:90},{n:"Hologram / Голограмма (+70%)",b:70},
+  {n:"Cyberpunk / Киберпанк (+65%)",b:65},{n:"Matrix / Матрица (+65%)",b:65},
+  {n:"Ghost / Призрак (+60%)",b:60},{n:"Neon / Неон (+45%)",b:45},
+  {n:"Ice / Лёд (+35%)",b:35},{n:"Lava / Огонь (+35%)",b:35},{n:"Silver / Серебро (+15%)",b:15}
+];
 const GIFTS = new Array(
-  "Plush Pepe","Algorithm Cup","Intelligence Cup","Heart Locket","Resistance Dog","Durov's Cap",
-  "Scared Cat","Precious Peach","Durov's Glasses","Heroic Helmet","Mighty Arm","Nail Bracelet",
-  "Astral Shard","Loot Bag","Westside Sign","Perfume Bottle","Artisan Brick","Ion Gem",
-  "Khabib's Papakha","Bling Binky","Moose","Vintage Cigar","Signet Ring","Swiss Watch",
-  "Genie Lamp","Magic Potion","Mini Oscar","Neko Helmet","Sharp Tongue","Kissed Frog",
-  "Electric Skull","Low Rider","Snoop Cigar","Snoop Dogg","Bonded Ring","Diamond Ring",
-  "Record Player","Trapped Heart","Voodoo Doll","Mad Pumpkin","Skull Flower","Cupid Charm",
-  "Gem Signet","Toy Bear","Top Hat","UFC Strike","Crystal Ball","Eternal Rose",
+  "Snoop Dogg","Plush Pepe","Durov's Cap","Scared Cat","Precious Peach","Vintage Cigar",
+  "Khabib's Papakha","Algorithm Cup","Intelligence Cup","Heart Locket","Resistance Dog",
+  "Durov's Glasses","Heroic Helmet","Mighty Arm","Nail Bracelet","Astral Shard","Loot Bag",
+  "Westside Sign","Perfume Bottle","Artisan Brick","Ion Gem","Bling Binky","Moose",
+  "Signet Ring","Swiss Watch","Genie Lamp","Magic Potion","Mini Oscar","Neko Helmet",
+  "Sharp Tongue","Kissed Frog","Electric Skull","Low Rider","Snoop Cigar","Bonded Ring",
+  "Diamond Ring","Record Player","Trapped Heart","Voodoo Doll","Mad Pumpkin","Skull Flower",
+  "Cupid Charm","Gem Signet","Toy Bear","Top Hat","UFC Strike","Crystal Ball","Eternal Rose",
   "Love Candle","Love Potion","Flying Broom","Bow Tie","Bunny Muffin","Berry Box",
   "Sakura Flower","Valentine Box","Sky Stilettos","Light Sword","Input Key","Ionic Dryer",
   "Jolly Chimp","Joyful Bundle","Jelly Bunny","Homemade Cake","Spiced Wine","Santa Hat",
@@ -170,30 +222,6 @@ const GIFTS = new Array(
   "Gold Bicep","TG Backpack","Statue of Liberty","Redo"
 );
 
-const MODELS = new Array(
-  {n:"Обычная модель 3–5% (+0%)",b:0},{n:"Ультра-редкая модель 0.2% (+150%)",b:150},
-  {n:"Легендарная модель 0.5% (+100%)",b:100},{n:"Эпическая модель 1% (+60%)",b:60},
-  {n:"Редкая модель 1.5–2% (+30%)",b:30},{n:"Pure Gold / Чистое золото 0.5% (+110%)",b:110},
-  {n:"Diamond / Бриллиантовая 0.5% (+110%)",b:110},{n:"Onyx / Чёрный обсидиан 0.5% (+100%)",b:100},
-  {n:"X-Ray / Рентген 0.5% (+95%)",b:95},{n:"Pepe / Лягушка Пепе 0.5% (+120%)",b:120},
-  {n:"Durov / Павел Дуров 0.5% (+115%)",b:115},{n:"Bitcoin / Крипто BTC 0.5% (+90%)",b:90},
-  {n:"TON / Тонкоин 0.5% (+90%)",b:90},{n:"Hologram / Голограмма 1% (+75%)",b:75},
-  {n:"Cyberpunk / Киберпанк 1% (+70%)",b:70},{n:"Matrix / Матрица 1% (+70%)",b:70},
-  {n:"Ghost / Призрак 1% (+65%)",b:65},{n:"Skeleton / Скелет 1% (+65%)",b:65},
-  {n:"Alien / Инопланетянин 1% (+60%)",b:60},{n:"Devil / Демон 1% (+60%)",b:60},
-  {n:"Angel / Ангел 1% (+60%)",b:60},{n:"King / Королевская 1% (+60%)",b:60},
-  {n:"Samurai / Самурай 1.5% (+50%)",b:50},{n:"Ninja / Ниндзя 1.5% (+50%)",b:50},
-  {n:"Mecha / Робот 1.5% (+45%)",b:45},{n:"Zombie / Зомби 1.5% (+45%)",b:45},
-  {n:"Neon / Неоновая 1.5% (+45%)",b:45},{n:"Crystal / Кристальная 1.5% (+45%)",b:45},
-  {n:"Ice / Ледяная 2% (+35%)",b:35},{n:"Lava / Огненная 2% (+35%)",b:35},
-  {n:"Emerald / Изумрудная 2% (+35%)",b:35},{n:"Ruby / Рубиновая 2% (+35%)",b:35},
-  {n:"Pixel / Пиксельная 2% (+30%)",b:30},{n:"Steampunk / Стимпанк 2% (+30%)",b:30},
-  {n:"Vampire / Вампир 2% (+30%)",b:30},{n:"Pirate / Пират 2.5% (+25%)",b:25},
-  {n:"Astronaut / Космонавт 2.5% (+25%)",b:25},{n:"Pharaoh / Фараон 2.5% (+25%)",b:25},
-  {n:"Platinum / Платина 2.5% (+25%)",b:25},{n:"Silver / Серебро 3% (+15%)",b:15},
-  {n:"Bronze / Бронза 3.5% (+10%)",b:10},{n:"Candy / Конфетная 3.5% (+10%)",b:10},
-  {n:"Retro / Ретро 4% (+5%)",b:5},{n:"Classic / Классика 5% (+0%)",b:0}
-);
 const BGS = new Array(
   {n:"Без фона / Обычный (+0%)",b:0},{n:"Onyx Black (+45%)",b:45},{n:"Black (+40%)",b:40},
   {n:"Midnight Blue (+25%)",b:25},{n:"Cyberpunk (+25%)",b:25},{n:"Satin Gold (+25%)",b:25},
@@ -222,8 +250,11 @@ const PATS = new Array(
   {n:"Sun / Солнце (+5%)",b:5},{n:"Clover / Клевер (+5%)",b:5},{n:"Key / Ключ (+5%)",b:5}
 );
 
+function getModelsForGift(g){
+  return GIFT_MODELS[g] ? GIFT_MODELS[g].concat(UNIVERSAL_MODELS) : UNIVERSAL_MODELS;
+}
 let mode = 'ton', feePct = 5, customFee = false, tonRub = 79.0, tonUsd = 0.96, starRub = 1.65;
-let store = JSON.parse(localStorage.getItem('nft_est_v9')) || { ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: '' };
+let store = JSON.parse(localStorage.getItem('nft_est_v10')) || { ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: '' };
 
 function openPage(p){
   document.getElementById('pgCalc').className = 'page' + (p==='calc' ? ' act' : '');
@@ -235,18 +266,21 @@ function openPage(p){
 
 function renderMods(){
   let q = document.getElementById('qModTab').value.toLowerCase().trim();
-  let list = MODELS.filter(x => x.n.toLowerCase().includes(q));
-  document.getElementById('modList').innerHTML = list.map(x => {
-    let tier = x.b >= 90 ? '👑 УЛЬТРА-РЕДКАЯ' : (x.b >= 45 ? '💎 ЭПИЧЕСКАЯ' : (x.b > 0 ? '🔥 РЕДКАЯ' : '🎁 БАЗОВАЯ'));
-    return `<div class="c-item" onclick="pickMod('${x.n.replace(/'/g,"\\'")}')"><div><div style="font-weight:700;font-size:13px">${x.n}</div><span class="c-tier">${tier}</span></div><div style="color:#60a5fa;font-weight:800;font-size:12px">Выбрать →</div></div>`;
-  }).join('');
+  let all = [];
+  Object.keys(GIFT_MODELS).forEach(g => GIFT_MODELS[g].forEach(m => all.push({g, n:m.n, b:m.b})));
+  UNIVERSAL_MODELS.forEach(m => all.push({g:"Любая коллекция", n:m.n, b:m.b}));
+  let list = all.filter(x => x.n.toLowerCase().includes(q) || x.g.toLowerCase().includes(q));
+  document.getElementById('modList').innerHTML = list.map(x => `<div class="c-item" onclick="pickMod('${x.g.replace(/'/g,"\\'")}','${x.n.replace(/'/g,"\\'")}')"><div><div style="font-weight:700;font-size:13px">${x.n}</div><span class="c-tier">${x.g}</span></div><div style="color:#60a5fa;font-weight:800;font-size:12px">Оценить →</div></div>`).join('');
 }
 
-function pickMod(name){
-  document.getElementById('qMod').value = ''; fList('mod');
-  document.getElementById('selMod').value = name;
+function pickMod(giftName, modName){
+  if(GIFTS.includes(giftName)){ document.getElementById('qGift').value = ''; fList('gift'); document.getElementById('selGift').value = giftName; }
+  document.getElementById('qMod').value = ''; fList('mod'); document.getElementById('selMod').value = modName;
   openPage('calc'); calc();
 }
+
+function onGiftChange(){ document.getElementById('qMod').value = ''; fList('mod'); calc(); }
+
 async function fetchRates(){
   const b = document.getElementById('rateBadge');
   b.onclick = () => {
@@ -271,8 +305,9 @@ function fList(type){
     s.innerHTML = arr.map(x => `<option value="${x}">${x}</option>`).join('');
     if(arr.includes(v)) s.value = v; document.getElementById('cntG').innerText = arr.length;
   } else if(type==='mod'){
+    let g = document.getElementById('selGift').value || "Snoop Dogg";
     let q = document.getElementById('qMod').value.toLowerCase().trim(), s = document.getElementById('selMod'), v = s.value;
-    let arr = MODELS.filter(x => x.n.toLowerCase().includes(q));
+    let arr = getModelsForGift(g).filter(x => x.n.toLowerCase().includes(q));
     s.innerHTML = arr.map(x => `<option value="${x.n}" data-b="${x.b}">${x.n}</option>`).join('');
     if(arr.some(x=>x.n===v)) s.value = v; document.getElementById('cntM').innerText = arr.length;
   } else if(type==='bg'){
@@ -295,19 +330,13 @@ function setFee(p, el){
   calc();
 }
 
-function cleanNum(val){
-  if(!val) return 0;
-  let s = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, ''), parts = s.split('.');
-  if(parts.length > 2) s = parts + '.' + parts.slice(1).join('');
-  let n = parseFloat(s); return isNaN(n) || !isFinite(n) ? 0 : n;
-}
-
+function cleanNum(val){ if(!val) return 0; let s = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, ''), p = s.split('.'); if(p.length > 2) s = p + '.' + p.slice(1).join(''); let n = parseFloat(s); return isNaN(n) || !isFinite(n) ? 0 : n; }
 function fmt(n){ return mode === 'star' ? Math.round(n).toLocaleString('ru-RU') + ' ⭐' : (Math.round(n * 100) / 100).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' TON'; }
 function toFiat(val){ let r = mode === 'ton' ? val * tonRub : val * starRub, u = mode === 'ton' ? val * tonUsd : (val * starRub) / (tonRub / tonUsd); return `≈ ${Math.round(r).toLocaleString('ru-RU')} ₽ ($${u.toFixed(2)})`; }
 function getNumBonus(n){ if(!n || n <= 0) return 0; let s = String(n); if(n <= 10) return 150; if(n <= 99) return 60; if(/^(\d)\1+$/.test(s)) return 80; if(n % 1000 === 0) return 40; if(s.endsWith('777') || s.endsWith('666') || s.endsWith('000')) return 30; return 0; }
 function setMode(m){ mode = m; document.getElementById('tabTon').className = 'tbtn' + (m==='ton' ? ' act-ton' : ''); document.getElementById('tabStar').className = 'tbtn' + (m==='star' ? ' act-star' : ''); document.getElementById('lblFloor').innerText = m==='ton' ? 'Флор (TON)' : 'Флор (Stars)'; document.getElementById('uFloor').innerText = m==='ton' ? 'TON' : '⭐'; document.getElementById('uBuy').innerText = m==='ton' ? 'TON' : '⭐'; document.getElementById('inpFloor').value = store[m].floor; document.getElementById('inpBuy').value = store[m].buy; calc(); }
-function saveCalc(){ store[mode].floor = document.getElementById('inpFloor').value; store[mode].buy = document.getElementById('inpBuy').value; if(customFee) store.cfee = document.getElementById('inpFee').value; localStorage.setItem('nft_est_v9', JSON.stringify(store)); calc(); }
-function resetVals(){ store[mode] = { floor: '', buy: '' }; localStorage.setItem('nft_est_v9', JSON.stringify(store)); document.getElementById('inpFloor').value = ''; document.getElementById('inpBuy').value = ''; calc(); }
+function saveCalc(){ store[mode].floor = document.getElementById('inpFloor').value; store[mode].buy = document.getElementById('inpBuy').value; if(customFee) store.cfee = document.getElementById('inpFee').value; localStorage.setItem('nft_est_v10', JSON.stringify(store)); calc(); }
+function resetVals(){ store[mode] = { floor: '', buy: '' }; localStorage.setItem('nft_est_v10', JSON.stringify(store)); document.getElementById('inpFloor').value = ''; document.getElementById('inpBuy').value = ''; calc(); }
 
 function calc(){
   let fl = cleanNum(document.getElementById('inpFloor').value), buy = cleanNum(document.getElementById('inpBuy').value);
