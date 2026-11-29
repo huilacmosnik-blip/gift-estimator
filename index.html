@@ -8,11 +8,15 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
 body{background:#09090b;color:#f4f4f5;padding:14px;max-width:460px;margin:0 auto;min-height:100vh}
-.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .logo{font-size:18px;font-weight:800;background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .badge{font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;background:#18181b;border:1px solid #2b2b35;color:#60a5fa;cursor:pointer}
+.mnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#121215;padding:4px;border-radius:12px;border:1px solid #222228;margin-bottom:12px}
+.mbtn{padding:8px;border:none;border-radius:9px;background:transparent;color:#8e8e9c;font-size:13px;font-weight:700;cursor:pointer}
+.mbtn.act{background:#2563eb;color:#fff}
+.page{display:none}.page.act{display:block}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#121215;padding:4px;border-radius:14px;border:1px solid #222228;margin-bottom:12px}
-.tbtn{padding:9px;border:none;border-radius:10px;background:transparent;color:#71717a;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+.tbtn{padding:9px;border:none;border-radius:10px;background:transparent;color:#71717a;font-size:13px;font-weight:700;cursor:pointer}
 .tbtn.act-ton{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
 .tbtn.act-star{background:linear-gradient(135deg,#d97706,#eab308);color:#09090b}
 .ftabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
@@ -22,7 +26,6 @@ body{background:#09090b;color:#f4f4f5;padding:14px;max-width:460px;margin:0 auto
 .lbl{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:#a1a1aa;margin-bottom:5px}
 .inp-wrap{position:relative;margin-bottom:10px}
 select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;padding:10px 12px;border-radius:11px;font-size:13px;font-weight:600;outline:none}
-select:focus,input:focus{border-color:#3b82f6}
 .srch{margin-bottom:6px;background:#141418;border-color:#26262e;font-size:12px;padding:8px 11px}
 .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:#71717a;pointer-events:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -36,11 +39,11 @@ select:focus,input:focus{border-color:#3b82f6}
 .tag-bad{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
 .big-val{font-size:26px;font-weight:900;margin-bottom:2px}
 .rows{border-top:1px solid #22222a;padding-top:8px;display:flex;flex-direction:column;gap:6px;font-size:12px}
-.row{display:flex;justify-content:space-between}
-.row span:first-child{color:#9ca3af}
-.pos{color:#34d399;font-weight:800}
-.neg{color:#f87171;font-weight:800}
+.row{display:flex;justify-content:space-between}.row span:first-child{color:#9ca3af}
+.pos{color:#34d399;font-weight:800}.neg{color:#f87171;font-weight:800}
 .rst{width:100%;padding:10px;background:#18181c;border:1px solid #27272a;color:#a1a1aa;border-radius:11px;font-size:12px;font-weight:700;cursor:pointer}
+.c-item{display:flex;justify-content:space-between;align-items:center;background:#16161b;border:1px solid #24242d;padding:10px 12px;border-radius:12px;margin-bottom:8px;cursor:pointer}
+.c-tier{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:#1e293b;color:#60a5fa}
 </style>
 </head>
 <body>
@@ -49,122 +52,96 @@ select:focus,input:focus{border-color:#3b82f6}
   <div class="badge" id="rateBadge" title="Нажми, чтобы задать курс вручную">Загрузка TON...</div>
 </div>
 
-<div class="tabs">
-  <button class="tbtn act-ton" id="tabTon" onclick="setMode('ton')">💎 По грамам (TON)</button>
-  <button class="tbtn" id="tabStar" onclick="setMode('star')">⭐ По звёздам</button>
+<div class="mnav">
+  <button class="mbtn act" id="navCalc" onclick="openPage('calc')">💎 Калькулятор</button>
+  <button class="mbtn" id="navMods" onclick="openPage('mods')">🎭 Все модели</button>
 </div>
 
-<div class="card">
-  <div class="lbl"><span>1. Коллекция подарка (120+ шт.)</span><span id="cntG">Все</span></div>
-  <input type="text" class="srch" id="qGift" placeholder="🔍 Поиск подарка (Pepe, Snoop, Cap...)" oninput="fList('gift')">
-  <div class="inp-wrap"><select id="selGift" onchange="calc()"></select></div>
-
-  <div class="grid2">
-    <div>
-      <div class="lbl"><span id="lblFloor">Флор (TON)</span></div>
-      <div class="inp-wrap"><input type="text" inputmode="decimal" id="inpFloor" placeholder="0" oninput="saveCalc()"><span class="unit" id="uFloor">TON</span></div>
-    </div>
-    <div>
-      <div class="lbl"><span id="lblBuy">Цена покупки</span></div>
-      <div class="inp-wrap"><input type="text" inputmode="decimal" id="inpBuy" placeholder="0" oninput="saveCalc()"><span class="unit" id="uBuy">TON</span></div>
-    </div>
+<div id="pgCalc" class="page act">
+  <div class="tabs">
+    <button class="tbtn act-ton" id="tabTon" onclick="setMode('ton')">💎 По грамам (TON)</button>
+    <button class="tbtn" id="tabStar" onclick="setMode('star')">⭐ По звёздам</button>
   </div>
 
-  <div class="lbl"><span>2. Комиссия площадки продажи</span><span id="feeLbl">5%</span></div>
-  <div class="ftabs">
-    <button class="fbtn" onclick="setFee(0,this)">С рук 0%</button>
-    <button class="fbtn act" onclick="setFee(5,this)">Fragment 5%</button>
-    <button class="fbtn" onclick="setFee(10,this)">MRKT 10%</button>
-    <button class="fbtn" onclick="setFee(15,this)">Stars 15%</button>
-    <button class="fbtn" onclick="setFee(-1,this)">Своя %</button>
-  </div>
-  <div class="inp-wrap" id="custFeeWrap" style="display:none">
-    <input type="text" inputmode="decimal" id="inpFee" placeholder="Впиши свою комиссию в %" oninput="saveCalc()">
-    <span class="unit">%</span>
-  </div>
-</div>
-<div class="card">
-  <div class="lbl"><span>3. Атрибуты: Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
-  <div class="inp-wrap">
-    <input type="number" id="inpNum" placeholder="🔢 Номер минта (напр. 1, 77, 777, 1000)" min="1" oninput="calc()">
-  </div>
+  <div class="card">
+    <div class="lbl"><span>1. Подарок и цены</span><span id="cntG">Все</span></div>
+    <input type="text" class="srch" id="qGift" placeholder="🔍 Поиск подарка..." oninput="fList('gift')">
+    <div class="inp-wrap"><select id="selGift" onchange="calc()"></select></div>
 
-  <div class="grid2">
-    <div>
-      <div class="lbl"><span>Фон (80+ цветов)</span><span id="cntB">Все</span></div>
-      <input type="text" class="srch" id="qBg" placeholder="🔍 Поиск фона..." oninput="fList('bg')">
-      <select id="selBg" onchange="calc()"></select>
+    <div class="grid2">
+      <div>
+        <div class="lbl"><span id="lblFloor">Флор (TON)</span></div>
+        <div class="inp-wrap"><input type="text" inputmode="decimal" id="inpFloor" placeholder="0" oninput="saveCalc()"><span class="unit" id="uFloor">TON</span></div>
+      </div>
+      <div>
+        <div class="lbl"><span id="lblBuy">Цена покупки</span></div>
+        <div class="inp-wrap"><input type="text" inputmode="decimal" id="inpBuy" placeholder="0" oninput="saveCalc()"><span class="unit" id="uBuy">TON</span></div>
+      </div>
     </div>
-    <div>
-      <div class="lbl"><span>Узор / Symbol</span><span id="cntP">Все</span></div>
-      <input type="text" class="srch" id="qPat" placeholder="🔍 Поиск узора..." oninput="fList('pat')">
-      <select id="selPat" onchange="calc()"></select>
+
+    <div class="lbl"><span>2. Комиссия при продаже</span><span id="feeLbl">5%</span></div>
+    <div class="ftabs">
+      <button class="fbtn" onclick="setFee(0,this)">С рук 0%</button>
+      <button class="fbtn act" onclick="setFee(5,this)">Fragment 5%</button>
+      <button class="fbtn" onclick="setFee(10,this)">MRKT 10%</button>
+      <button class="fbtn" onclick="setFee(15,this)">Stars 15%</button>
+      <button class="fbtn" onclick="setFee(-1,this)">Своя %</button>
+    </div>
+    <div class="inp-wrap" id="custFeeWrap" style="display:none">
+      <input type="text" inputmode="decimal" id="inpFee" placeholder="Впиши свою комиссию в %" oninput="saveCalc()"><span class="unit">%</span>
     </div>
   </div>
-
-  <label class="chk">
-    <input type="checkbox" id="chkMono" onchange="calc()">
-    <span>⚫ Полный монохром (модель в цвет фона +35%)</span>
-  </label>
-</div>
-
-<div class="res">
-  <div class="res-top">
-    <span style="font-size:11px;color:#9ca3af;font-weight:700">ИТОГОВАЯ ОЦЕНКА</span>
-    <span class="tag tag-mid" id="verdict">Введи флор</span>
-  </div>
-  <div class="big-val" id="fairVal">0 TON</div>
-  <div id="fiatVal" style="font-size:13px;color:#60a5fa;font-weight:700;margin-bottom:10px">≈ 0 ₽ ($0.00)</div>
-  <div class="rows">
-    <div class="row"><span>Бонус за номер/фон/узор:</span><span id="bonusVal">+0 TON</span></div>
-    <div class="row"><span>Комиссия площадки (<span id="resFeeP">5</span>%):</span><span id="feeVal">-0 TON</span></div>
-    <div class="row"><span>На руки после продажи:</span><span id="netVal">0 TON</span></div>
-    <div class="row"><span>Чистый профит:</span><span id="profVal">0 TON</span></div>
-  </div>
-</div>
-
-<button class="rst" onclick="resetVals()">Сбросить цены текущей вкладки</button>
-<div class="card">
-  <div class="lbl"><span>3. Атрибуты: Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
-  <div class="inp-wrap">
-    <input type="number" id="inpNum" placeholder="🔢 Номер минта (напр. 1, 77, 777, 1000)" min="1" oninput="calc()">
-  </div>
-
-  <div class="grid2">
-    <div>
-      <div class="lbl"><span>Фон (80+ цветов)</span><span id="cntB">Все</span></div>
-      <input type="text" class="srch" id="qBg" placeholder="🔍 Поиск фона..." oninput="fList('bg')">
-      <select id="selBg" onchange="calc()"></select>
+  <div class="card">
+    <div class="lbl"><span>3. Модель, Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
+    <div class="grid2">
+      <div>
+        <div class="lbl"><span>Модель / Скин</span><span id="cntM">Все</span></div>
+        <input type="text" class="srch" id="qMod" placeholder="🔍 Поиск модели..." oninput="fList('mod')">
+        <select id="selMod" onchange="calc()"></select>
+      </div>
+      <div>
+        <div class="lbl"><span>Номер минта (#)</span></div>
+        <input type="text" class="srch" style="visibility:hidden" disabled>
+        <input type="number" id="inpNum" placeholder="Напр. 1, 77, 777" min="1" oninput="calc()">
+      </div>
     </div>
-    <div>
-      <div class="lbl"><span>Узор / Symbol</span><span id="cntP">Все</span></div>
-      <input type="text" class="srch" id="qPat" placeholder="🔍 Поиск узора..." oninput="fList('pat')">
-      <select id="selPat" onchange="calc()"></select>
+
+    <div class="grid2" style="margin-top:8px">
+      <div>
+        <div class="lbl"><span>Фон (80+ цветов)</span><span id="cntB">Все</span></div>
+        <input type="text" class="srch" id="qBg" placeholder="🔍 Поиск фона..." oninput="fList('bg')">
+        <select id="selBg" onchange="calc()"></select>
+      </div>
+      <div>
+        <div class="lbl"><span>Узор / Symbol</span><span id="cntP">Все</span></div>
+        <input type="text" class="srch" id="qPat" placeholder="🔍 Поиск узора..." oninput="fList('pat')">
+        <select id="selPat" onchange="calc()"></select>
+      </div>
     </div>
+    <label class="chk"><input type="checkbox" id="chkMono" onchange="calc()"><span>⚫ Полный монохром (модель = фон +35%)</span></label>
   </div>
 
-  <label class="chk">
-    <input type="checkbox" id="chkMono" onchange="calc()">
-    <span>⚫ Полный монохром (модель в цвет фона +35%)</span>
-  </label>
+  <div class="res">
+    <div class="res-top"><span style="font-size:11px;color:#9ca3af;font-weight:700">ИТОГОВАЯ ОЦЕНКА</span><span class="tag tag-mid" id="verdict">Введи флор</span></div>
+    <div class="big-val" id="fairVal">0 TON</div>
+    <div id="fiatVal" style="font-size:13px;color:#60a5fa;font-weight:700;margin-bottom:10px">≈ 0 ₽ ($0.00)</div>
+    <div class="rows">
+      <div class="row"><span>Бонус за модель/номер/фон:</span><span id="bonusVal">+0 TON</span></div>
+      <div class="row"><span>Комиссия площадки (<span id="resFeeP">5</span>%):</span><span id="feeVal">-0 TON</span></div>
+      <div class="row"><span>На руки после продажи:</span><span id="netVal">0 TON</span></div>
+      <div class="row"><span>Чистый профит:</span><span id="profVal">0 TON</span></div>
+    </div>
+  </div>
+  <button class="rst" onclick="resetVals()">Сбросить цены текущей вкладки</button>
 </div>
 
-<div class="res">
-  <div class="res-top">
-    <span style="font-size:11px;color:#9ca3af;font-weight:700">ИТОГОВАЯ ОЦЕНКА</span>
-    <span class="tag tag-mid" id="verdict">Введи флор</span>
-  </div>
-  <div class="big-val" id="fairVal">0 TON</div>
-  <div id="fiatVal" style="font-size:13px;color:#60a5fa;font-weight:700;margin-bottom:10px">≈ 0 ₽ ($0.00)</div>
-  <div class="rows">
-    <div class="row"><span>Бонус за номер/фон/узор:</span><span id="bonusVal">+0 TON</span></div>
-    <div class="row"><span>Комиссия площадки (<span id="resFeeP">5</span>%):</span><span id="feeVal">-0 TON</span></div>
-    <div class="row"><span>На руки после продажи:</span><span id="netVal">0 TON</span></div>
-    <div class="row"><span>Чистый профит:</span><span id="profVal">0 TON</span></div>
+<div id="pgMods" class="page">
+  <div class="card" style="padding:12px">
+    <input type="text" class="srch" style="margin-bottom:8px" id="qModTab" placeholder="🔍 Найти модель (Gold, Black, X-Ray, Pepe...)" oninput="renderMods()">
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:8px">Нажми на любую модель — она сразу применится в калькуляторе:</div>
+    <div id="modList"></div>
   </div>
 </div>
-
-<button class="rst" onclick="resetVals()">Сбросить цены текущей вкладки</button>
 <script>
 const tg = window.Telegram?.WebApp;
 if(tg){ try{ tg.expand(); tg.setHeaderColor('#09090b'); tg.setBackgroundColor('#09090b'); }catch(e){} }
@@ -193,6 +170,30 @@ const GIFTS = new Array(
   "Gold Bicep","TG Backpack","Statue of Liberty","Redo"
 );
 
+const MODELS = new Array(
+  {n:"Обычная модель 3–5% (+0%)",b:0},{n:"Ультра-редкая модель 0.2% (+150%)",b:150},
+  {n:"Легендарная модель 0.5% (+100%)",b:100},{n:"Эпическая модель 1% (+60%)",b:60},
+  {n:"Редкая модель 1.5–2% (+30%)",b:30},{n:"Pure Gold / Чистое золото 0.5% (+110%)",b:110},
+  {n:"Diamond / Бриллиантовая 0.5% (+110%)",b:110},{n:"Onyx / Чёрный обсидиан 0.5% (+100%)",b:100},
+  {n:"X-Ray / Рентген 0.5% (+95%)",b:95},{n:"Pepe / Лягушка Пепе 0.5% (+120%)",b:120},
+  {n:"Durov / Павел Дуров 0.5% (+115%)",b:115},{n:"Bitcoin / Крипто BTC 0.5% (+90%)",b:90},
+  {n:"TON / Тонкоин 0.5% (+90%)",b:90},{n:"Hologram / Голограмма 1% (+75%)",b:75},
+  {n:"Cyberpunk / Киберпанк 1% (+70%)",b:70},{n:"Matrix / Матрица 1% (+70%)",b:70},
+  {n:"Ghost / Призрак 1% (+65%)",b:65},{n:"Skeleton / Скелет 1% (+65%)",b:65},
+  {n:"Alien / Инопланетянин 1% (+60%)",b:60},{n:"Devil / Демон 1% (+60%)",b:60},
+  {n:"Angel / Ангел 1% (+60%)",b:60},{n:"King / Королевская 1% (+60%)",b:60},
+  {n:"Samurai / Самурай 1.5% (+50%)",b:50},{n:"Ninja / Ниндзя 1.5% (+50%)",b:50},
+  {n:"Mecha / Робот 1.5% (+45%)",b:45},{n:"Zombie / Зомби 1.5% (+45%)",b:45},
+  {n:"Neon / Неоновая 1.5% (+45%)",b:45},{n:"Crystal / Кристальная 1.5% (+45%)",b:45},
+  {n:"Ice / Ледяная 2% (+35%)",b:35},{n:"Lava / Огненная 2% (+35%)",b:35},
+  {n:"Emerald / Изумрудная 2% (+35%)",b:35},{n:"Ruby / Рубиновая 2% (+35%)",b:35},
+  {n:"Pixel / Пиксельная 2% (+30%)",b:30},{n:"Steampunk / Стимпанк 2% (+30%)",b:30},
+  {n:"Vampire / Вампир 2% (+30%)",b:30},{n:"Pirate / Пират 2.5% (+25%)",b:25},
+  {n:"Astronaut / Космонавт 2.5% (+25%)",b:25},{n:"Pharaoh / Фараон 2.5% (+25%)",b:25},
+  {n:"Platinum / Платина 2.5% (+25%)",b:25},{n:"Silver / Серебро 3% (+15%)",b:15},
+  {n:"Bronze / Бронза 3.5% (+10%)",b:10},{n:"Candy / Конфетная 3.5% (+10%)",b:10},
+  {n:"Retro / Ретро 4% (+5%)",b:5},{n:"Classic / Классика 5% (+0%)",b:0}
+);
 const BGS = new Array(
   {n:"Без фона / Обычный (+0%)",b:0},{n:"Onyx Black (+45%)",b:45},{n:"Black (+40%)",b:40},
   {n:"Midnight Blue (+25%)",b:25},{n:"Cyberpunk (+25%)",b:25},{n:"Satin Gold (+25%)",b:25},
@@ -202,27 +203,14 @@ const BGS = new Array(
   {n:"Navy Blue (+12%)",b:12},{n:"Dark Green (+10%)",b:10},{n:"Mystic Pearl (+10%)",b:10},
   {n:"Silver Blue (+8%)",b:8},{n:"Platinum (+8%)",b:8},{n:"Rose Gold (+8%)",b:8},
   {n:"Amber (+5%)",b:5},{n:"Aquamarine (+5%)",b:5},{n:"Azure Blue (+5%)",b:5},
-  {n:"Battleship Grey (+5%)",b:5},{n:"Berry Red (+5%)",b:5},{n:"Bronze (+5%)",b:5},
-  {n:"Burnt Sienna (+5%)",b:5},{n:"Camo Green (+5%)",b:5},{n:"Cappuccino (+5%)",b:5},
-  {n:"Caramel (+5%)",b:5},{n:"Carmine (+5%)",b:5},{n:"Carrot Juice (+5%)",b:5},
-  {n:"Celtic Blue (+5%)",b:5},{n:"Chestnut (+5%)",b:5},{n:"Chocolate (+5%)",b:5},
   {n:"Cobalt Blue (+5%)",b:5},{n:"Copper (+5%)",b:5},{n:"Coral Red (+5%)",b:5},
-  {n:"Desert Sand (+5%)",b:5},{n:"English Violet (+5%)",b:5},{n:"Fandango (+5%)",b:5},
-  {n:"Feldgrau (+5%)",b:5},{n:"Fire Engine (+5%)",b:5},{n:"French Blue (+5%)",b:5},
-  {n:"French Violet (+5%)",b:5},{n:"Grape (+5%)",b:5},{n:"Gunmetal (+5%)",b:5},
-  {n:"Hunter Green (+5%)",b:5},{n:"Indigo Dye (+5%)",b:5},{n:"Ivory White (+5%)",b:5},
-  {n:"Jade Green (+5%)",b:5},{n:"Khaki Green (+5%)",b:5},{n:"Lavender (+5%)",b:5},
-  {n:"Lemongrass (+5%)",b:5},{n:"Light Olive (+5%)",b:5},{n:"Malachite (+5%)",b:5},
-  {n:"Marine Blue (+5%)",b:5},{n:"Meadow Green (+5%)",b:5},{n:"Mint Green (+5%)",b:5},
-  {n:"Moonstone (+5%)",b:5},{n:"Mustard (+5%)",b:5},{n:"Old Gold (+5%)",b:5},
-  {n:"Olive (+5%)",b:5},{n:"Orange (+5%)",b:5},{n:"Pacific Cyan (+5%)",b:5},
-  {n:"Pacific Green (+5%)",b:5},{n:"Persimmon (+5%)",b:5},{n:"Pine Green (+5%)",b:5},
-  {n:"Pistachio (+5%)",b:5},{n:"Purple (+5%)",b:5},{n:"Ranger Green (+5%)",b:5},
-  {n:"Raspberry (+5%)",b:5},{n:"Rifle Green (+5%)",b:5},{n:"Roman Silver (+5%)",b:5},
-  {n:"Sapphire (+5%)",b:5},{n:"Seal Brown (+5%)",b:5},{n:"Shamrock Green (+5%)",b:5},
-  {n:"Sky Blue (+5%)",b:5},{n:"Steel Grey (+5%)",b:5},{n:"Strawberry (+5%)",b:5},
-  {n:"Tactical Pine (+5%)",b:5},{n:"Tomato (+5%)",b:5},{n:"Turquoise (+5%)",b:5}
+  {n:"Grape (+5%)",b:5},{n:"Gunmetal (+5%)",b:5},{n:"Indigo Dye (+5%)",b:5},
+  {n:"Ivory White (+5%)",b:5},{n:"Jade Green (+5%)",b:5},{n:"Lavender (+5%)",b:5},
+  {n:"Malachite (+5%)",b:5},{n:"Mint Green (+5%)",b:5},{n:"Old Gold (+5%)",b:5},
+  {n:"Olive (+5%)",b:5},{n:"Orange (+5%)",b:5},{n:"Purple (+5%)",b:5},
+  {n:"Sapphire (+5%)",b:5},{n:"Sky Blue (+5%)",b:5},{n:"Turquoise (+5%)",b:5}
 );
+
 const PATS = new Array(
   {n:"Без узора / Обычный (+0%)",b:0},{n:"Bitcoin / BTC (+25%)",b:25},{n:"TON Crystal (+25%)",b:25},
   {n:"Telegram Plane (+20%)",b:20},{n:"Crown / Корона (+20%)",b:20},{n:"Diamond / Алмаз (+20%)",b:20},
@@ -231,17 +219,34 @@ const PATS = new Array(
   {n:"Katana / Мечи (+12%)",b:12},{n:"Cash / Доллар (+12%)",b:12},{n:"Rocket / Ракета (+10%)",b:10},
   {n:"Fire / Огонь (+10%)",b:10},{n:"Lightning / Молния (+10%)",b:10},{n:"Star / Звезда (+8%)",b:8},
   {n:"Heart / Сердце (+8%)",b:8},{n:"Ghost / Призрак (+8%)",b:8},{n:"Moon / Луна (+5%)",b:5},
-  {n:"Sun / Солнце (+5%)",b:5},{n:"Clover / Клевер (+5%)",b:5},{n:"Paw / Лапка (+5%)",b:5},
-  {n:"Cherry / Вишня (+5%)",b:5},{n:"Snowflake / Снежинка (+5%)",b:5},{n:"Music Note (+5%)",b:5},
-  {n:"Anchor / Якорь (+5%)",b:5},{n:"Compass / Компас (+5%)",b:5},{n:"Key / Ключ (+5%)",b:5},
-  {n:"Hourglass / Песочные часы (+5%)",b:5},{n:"Dice / Кубики (+5%)",b:5},{n:"Chess Knight (+5%)",b:5}
+  {n:"Sun / Солнце (+5%)",b:5},{n:"Clover / Клевер (+5%)",b:5},{n:"Key / Ключ (+5%)",b:5}
 );
 
 let mode = 'ton', feePct = 5, customFee = false, tonRub = 79.0, tonUsd = 0.96, starRub = 1.65;
-let store = JSON.parse(localStorage.getItem('nft_est_v7')) || {
-  ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: ''
-};
+let store = JSON.parse(localStorage.getItem('nft_est_v9')) || { ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: '' };
 
+function openPage(p){
+  document.getElementById('pgCalc').className = 'page' + (p==='calc' ? ' act' : '');
+  document.getElementById('pgMods').className = 'page' + (p==='mods' ? ' act' : '');
+  document.getElementById('navCalc').className = 'mbtn' + (p==='calc' ? ' act' : '');
+  document.getElementById('navMods').className = 'mbtn' + (p==='mods' ? ' act' : '');
+  if(p==='mods') renderMods();
+}
+
+function renderMods(){
+  let q = document.getElementById('qModTab').value.toLowerCase().trim();
+  let list = MODELS.filter(x => x.n.toLowerCase().includes(q));
+  document.getElementById('modList').innerHTML = list.map(x => {
+    let tier = x.b >= 90 ? '👑 УЛЬТРА-РЕДКАЯ' : (x.b >= 45 ? '💎 ЭПИЧЕСКАЯ' : (x.b > 0 ? '🔥 РЕДКАЯ' : '🎁 БАЗОВАЯ'));
+    return `<div class="c-item" onclick="pickMod('${x.n.replace(/'/g,"\\'")}')"><div><div style="font-weight:700;font-size:13px">${x.n}</div><span class="c-tier">${tier}</span></div><div style="color:#60a5fa;font-weight:800;font-size:12px">Выбрать →</div></div>`;
+  }).join('');
+}
+
+function pickMod(name){
+  document.getElementById('qMod').value = ''; fList('mod');
+  document.getElementById('selMod').value = name;
+  openPage('calc'); calc();
+}
 async function fetchRates(){
   const b = document.getElementById('rateBadge');
   b.onclick = () => {
@@ -253,11 +258,9 @@ async function fetchRates(){
       fetch('https://okx.com').then(r=>r.json()),
       fetch('https://er-api.com').then(r=>r.json())
     ]);
-    let usd = parseFloat(rTon?.data?.at(0)?.last) || 0.96;
-    let usdRub = parseFloat(rRub?.rates?.RUB) || 82.0;
+    let usd = parseFloat(rTon?.data?.at(0)?.last) || 0.96, usdRub = parseFloat(rRub?.rates?.RUB) || 82.0;
     tonUsd = usd; tonRub = usd * usdRub;
-    b.innerText = `1 TON = ${tonRub.toFixed(1)} ₽ ($${tonUsd.toFixed(2)})`;
-    calc();
+    b.innerText = `1 TON = ${tonRub.toFixed(1)} ₽ ($${tonUsd.toFixed(2)})`; calc();
   } catch(e){ b.innerText = `1 TON ≈ ${tonRub} ₽ ($${tonUsd})`; }
 }
 
@@ -266,127 +269,66 @@ function fList(type){
     let q = document.getElementById('qGift').value.toLowerCase().trim(), s = document.getElementById('selGift'), v = s.value;
     let arr = GIFTS.filter(x => x.toLowerCase().includes(q));
     s.innerHTML = arr.map(x => `<option value="${x}">${x}</option>`).join('');
-    if(arr.includes(v)) s.value = v;
-    document.getElementById('cntG').innerText = arr.length + ' шт.';
+    if(arr.includes(v)) s.value = v; document.getElementById('cntG').innerText = arr.length;
+  } else if(type==='mod'){
+    let q = document.getElementById('qMod').value.toLowerCase().trim(), s = document.getElementById('selMod'), v = s.value;
+    let arr = MODELS.filter(x => x.n.toLowerCase().includes(q));
+    s.innerHTML = arr.map(x => `<option value="${x.n}" data-b="${x.b}">${x.n}</option>`).join('');
+    if(arr.some(x=>x.n===v)) s.value = v; document.getElementById('cntM').innerText = arr.length;
   } else if(type==='bg'){
     let q = document.getElementById('qBg').value.toLowerCase().trim(), s = document.getElementById('selBg'), v = s.value;
     let arr = BGS.filter(x => x.n.toLowerCase().includes(q));
     s.innerHTML = arr.map(x => `<option value="${x.b}">${x.n}</option>`).join('');
-    if(arr.some(x=>String(x.b)===v)) s.value = v;
-    document.getElementById('cntB').innerText = arr.length;
+    if(arr.some(x=>String(x.b)===v)) s.value = v; document.getElementById('cntB').innerText = arr.length;
   } else {
     let q = document.getElementById('qPat').value.toLowerCase().trim(), s = document.getElementById('selPat'), v = s.value;
     let arr = PATS.filter(x => x.n.toLowerCase().includes(q));
     s.innerHTML = arr.map(x => `<option value="${x.b}">${x.n}</option>`).join('');
-    if(arr.some(x=>String(x.b)===v)) s.value = v;
-    document.getElementById('cntP').innerText = arr.length;
+    if(arr.some(x=>String(x.b)===v)) s.value = v; document.getElementById('cntP').innerText = arr.length;
   }
 }
+
 function setFee(p, el){
-  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('act'));
-  el.classList.add('act');
-  if(p === -1){
-    customFee = true; document.getElementById('custFeeWrap').style.display = 'block';
-    document.getElementById('inpFee').value = store.cfee;
-  } else { customFee = false; feePct = p; document.getElementById('custFeeWrap').style.display = 'none'; }
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('act')); el.classList.add('act');
+  if(p === -1){ customFee = true; document.getElementById('custFeeWrap').style.display = 'block'; document.getElementById('inpFee').value = store.cfee; }
+  else { customFee = false; feePct = p; document.getElementById('custFeeWrap').style.display = 'none'; }
   calc();
 }
 
 function cleanNum(val){
   if(!val) return 0;
-  let s = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, '');
-  let parts = s.split('.');
+  let s = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, ''), parts = s.split('.');
   if(parts.length > 2) s = parts + '.' + parts.slice(1).join('');
-  let n = parseFloat(s);
-  return isNaN(n) || !isFinite(n) ? 0 : n;
+  let n = parseFloat(s); return isNaN(n) || !isFinite(n) ? 0 : n;
 }
 
-function fmt(n){
-  if(mode === 'star') return Math.round(n).toLocaleString('ru-RU') + ' ⭐';
-  return (Math.round(n * 100) / 100).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' TON';
-}
-
-function toFiat(val){
-  let rub = mode === 'ton' ? val * tonRub : val * starRub;
-  let usd = mode === 'ton' ? val * tonUsd : (val * starRub) / (tonRub / tonUsd);
-  return `≈ ${Math.round(rub).toLocaleString('ru-RU')} ₽ ($${usd.toFixed(2)})`;
-}
-
-function getNumBonus(n){
-  if(!n || n <= 0) return 0;
-  let s = String(n);
-  if(n <= 10) return 150;
-  if(n <= 99) return 60;
-  if(/^(\d)\1+$/.test(s)) return 80;
-  if(s.length === 4 && s === s && s === s) return 45;
-  if(n % 1000 === 0) return 40;
-  if(s.endsWith('777') || s.endsWith('666') || s.endsWith('000')) return 30;
-  return 0;
-}
-
-function setMode(m){
-  mode = m;
-  document.getElementById('tabTon').className = 'tbtn' + (m==='ton' ? ' act-ton' : '');
-  document.getElementById('tabStar').className = 'tbtn' + (m==='star' ? ' act-star' : '');
-  document.getElementById('lblFloor').innerText = m==='ton' ? 'Флор (TON)' : 'Флор (Stars)';
-  document.getElementById('uFloor').innerText = m==='ton' ? 'TON' : '⭐';
-  document.getElementById('uBuy').innerText = m==='ton' ? 'TON' : '⭐';
-  document.getElementById('inpFloor').value = store[m].floor;
-  document.getElementById('inpBuy').value = store[m].buy;
-  calc();
-}
-
-function saveCalc(){
-  store[mode].floor = document.getElementById('inpFloor').value;
-  store[mode].buy = document.getElementById('inpBuy').value;
-  if(customFee) store.cfee = document.getElementById('inpFee').value;
-  localStorage.setItem('nft_est_v7', JSON.stringify(store));
-  calc();
-}
-
-function resetVals(){
-  store[mode] = { floor: '', buy: '' };
-  localStorage.setItem('nft_est_v7', JSON.stringify(store));
-  document.getElementById('inpFloor').value = '';
-  document.getElementById('inpBuy').value = '';
-  calc();
-}
+function fmt(n){ return mode === 'star' ? Math.round(n).toLocaleString('ru-RU') + ' ⭐' : (Math.round(n * 100) / 100).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' TON'; }
+function toFiat(val){ let r = mode === 'ton' ? val * tonRub : val * starRub, u = mode === 'ton' ? val * tonUsd : (val * starRub) / (tonRub / tonUsd); return `≈ ${Math.round(r).toLocaleString('ru-RU')} ₽ ($${u.toFixed(2)})`; }
+function getNumBonus(n){ if(!n || n <= 0) return 0; let s = String(n); if(n <= 10) return 150; if(n <= 99) return 60; if(/^(\d)\1+$/.test(s)) return 80; if(n % 1000 === 0) return 40; if(s.endsWith('777') || s.endsWith('666') || s.endsWith('000')) return 30; return 0; }
+function setMode(m){ mode = m; document.getElementById('tabTon').className = 'tbtn' + (m==='ton' ? ' act-ton' : ''); document.getElementById('tabStar').className = 'tbtn' + (m==='star' ? ' act-star' : ''); document.getElementById('lblFloor').innerText = m==='ton' ? 'Флор (TON)' : 'Флор (Stars)'; document.getElementById('uFloor').innerText = m==='ton' ? 'TON' : '⭐'; document.getElementById('uBuy').innerText = m==='ton' ? 'TON' : '⭐'; document.getElementById('inpFloor').value = store[m].floor; document.getElementById('inpBuy').value = store[m].buy; calc(); }
+function saveCalc(){ store[mode].floor = document.getElementById('inpFloor').value; store[mode].buy = document.getElementById('inpBuy').value; if(customFee) store.cfee = document.getElementById('inpFee').value; localStorage.setItem('nft_est_v9', JSON.stringify(store)); calc(); }
+function resetVals(){ store[mode] = { floor: '', buy: '' }; localStorage.setItem('nft_est_v9', JSON.stringify(store)); document.getElementById('inpFloor').value = ''; document.getElementById('inpBuy').value = ''; calc(); }
 
 function calc(){
-  let fl = cleanNum(document.getElementById('inpFloor').value);
-  let buy = cleanNum(document.getElementById('inpBuy').value);
+  let fl = cleanNum(document.getElementById('inpFloor').value), buy = cleanNum(document.getElementById('inpBuy').value);
   let activeFee = customFee ? Math.min(99, cleanNum(document.getElementById('inpFee').value)) : feePct;
-  document.getElementById('feeLbl').innerText = activeFee + '%';
-  document.getElementById('resFeeP').innerText = activeFee;
-
-  let bNum = getNumBonus(parseInt(document.getElementById('inpNum').value));
-  let bBg = cleanNum(document.getElementById('selBg').value);
-  let bPat = cleanNum(document.getElementById('selPat').value);
-  let bMono = document.getElementById('chkMono').checked ? 35 : 0;
-  let totalPct = bNum + bBg + bPat + bMono;
+  document.getElementById('feeLbl').innerText = activeFee + '%'; document.getElementById('resFeeP').innerText = activeFee;
+  let mOpt = document.getElementById('selMod').selectedOptions?.at(0);
+  let bMod = mOpt ? cleanNum(mOpt.getAttribute('data-b')) : 0;
+  let totalPct = bMod + getNumBonus(parseInt(document.getElementById('inpNum').value)) + cleanNum(document.getElementById('selBg').value) + cleanNum(document.getElementById('selPat').value) + (document.getElementById('chkMono').checked ? 35 : 0);
   document.getElementById('attrBonusLbl').innerText = '+' + totalPct + '%';
-
   let bonus = fl * (totalPct / 100), fair = fl + bonus, fee = fair * (activeFee / 100), net = fair - fee;
-  document.getElementById('fairVal').innerText = fmt(fair);
-  document.getElementById('fiatVal').innerText = toFiat(fair);
-  document.getElementById('bonusVal').innerText = '+' + fmt(bonus);
-  document.getElementById('feeVal').innerText = '-' + fmt(fee);
-  document.getElementById('netVal').innerText = fmt(net);
-
+  document.getElementById('fairVal').innerText = fmt(fair); document.getElementById('fiatVal').innerText = toFiat(fair);
+  document.getElementById('bonusVal').innerText = '+' + fmt(bonus); document.getElementById('feeVal').innerText = '-' + fmt(fee); document.getElementById('netVal').innerText = fmt(net);
   let pEl = document.getElementById('profVal'), vEl = document.getElementById('verdict');
   if(fl <= 0){ pEl.innerText = fmt(0); pEl.className = ''; vEl.innerText = 'Введи флор'; vEl.className = 'tag tag-mid'; return; }
   if(buy <= 0){ pEl.innerText = 'Укажи покупку'; pEl.className = ''; vEl.innerText = 'Оценка готова'; vEl.className = 'tag tag-good'; return; }
-
-  let profit = net - buy;
-  let profRub = Math.round(mode === 'ton' ? profit * tonRub : profit * starRub);
-  pEl.innerText = `${profit >= 0 ? '+' : ''}${fmt(profit)} (${profRub >= 0 ? '+' : ''}${profRub.toLocaleString('ru-RU')} ₽)`;
-  pEl.className = profit >= 0 ? 'pos' : 'neg';
-  if(profit > 0){ vEl.innerText = '🔥 Выгодно брать'; vEl.className = 'tag tag-good'; }
-  else if(buy <= fair){ vEl.innerText = '⚖️ В ноль / По рынку'; vEl.className = 'tag tag-mid'; }
-  else { vEl.innerText = '❌ Оверпрайс'; vEl.className = 'tag tag-bad'; }
+  let profit = net - buy, profRub = Math.round(mode === 'ton' ? profit * tonRub : profit * starRub);
+  pEl.innerText = `${profit >= 0 ? '+' : ''}${fmt(profit)} (${profRub >= 0 ? '+' : ''}${profRub.toLocaleString('ru-RU')} ₽)`; pEl.className = profit >= 0 ? 'pos' : 'neg';
+  if(profit > 0){ vEl.innerText = '🔥 Выгодно брать'; vEl.className = 'tag tag-good'; } else if(buy <= fair){ vEl.innerText = '⚖️ В ноль / По рынку'; vEl.className = 'tag tag-mid'; } else { vEl.innerText = '❌ Оверпрайс'; vEl.className = 'tag tag-bad'; }
 }
 
-fList('gift'); fList('bg'); fList('pat'); setMode('ton'); fetchRates();
+fList('gift'); fList('mod'); fList('bg'); fList('pat'); setMode('ton'); fetchRates();
 </script>
 </body>
 </html>
