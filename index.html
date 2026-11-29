@@ -49,7 +49,7 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
 <body>
 <div class="hdr">
   <div class="logo">Gift Estimator Pro</div>
-  <div class="badge" id="rateBadge" title="Нажми, чтобы задать курс вручную">Загрузка TON...</div>
+  <div class="badge" id="rateBadge" title="Нажми, чтобы задать курс вручную">1 TON ≈ 79.5 ₽</div>
 </div>
 
 <div class="mnav">
@@ -92,7 +92,7 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
     </div>
   </div>
   <div class="card">
-    <div class="lbl"><span>3. Модель коллекции, Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
+    <div class="lbl"><span>3. Модель, Номер (#), Фон и Узор</span><span id="attrBonusLbl">+0%</span></div>
     <div class="grid2">
       <div>
         <div class="lbl"><span>Модель (скин)</span><span id="cntM">Все</span></div>
@@ -108,12 +108,12 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
 
     <div class="grid2" style="margin-top:8px">
       <div>
-        <div class="lbl"><span>Фон (80+ цветов)</span><span id="cntB">Все</span></div>
+        <div class="lbl"><span>Фон (84 цвета)</span><span id="cntB">Все</span></div>
         <input type="text" class="srch" id="qBg" placeholder="🔍 Поиск фона..." oninput="fList('bg')">
         <select id="selBg" onchange="calc()"></select>
       </div>
       <div>
-        <div class="lbl"><span>Узор / Symbol</span><span id="cntP">Все</span></div>
+        <div class="lbl"><span>Узор (55+ шт.)</span><span id="cntP">Все</span></div>
         <input type="text" class="srch" id="qPat" placeholder="🔍 Поиск узора..." oninput="fList('pat')">
         <select id="selPat" onchange="calc()"></select>
       </div>
@@ -137,7 +137,7 @@ select,input{width:100%;background:#18181c;border:1px solid #2c2c35;color:#fff;p
 
 <div id="pgMods" class="page">
   <div class="card" style="padding:12px">
-    <input type="text" class="srch" style="margin-bottom:8px" id="qModTab" placeholder="🔍 Поиск модели по всем коллекциям (Green Light, Durov, X-Ray...)" oninput="renderMods()">
+    <input type="text" class="srch" style="margin-bottom:8px" id="qModTab" placeholder="🔍 Поиск модели (Green Light, Durov, X-Ray...)" oninput="renderMods()">
     <div style="font-size:11px;color:#9ca3af;margin-bottom:8px">Нажми на любую модель — она сама выберет нужный подарок и откроет расчёт:</div>
     <div id="modList"></div>
   </div>
@@ -147,48 +147,43 @@ const tg = window.Telegram?.WebApp;
 if(tg){ try{ tg.expand(); tg.setHeaderColor('#09090b'); tg.setBackgroundColor('#09090b'); }catch(e){} }
 
 const GIFT_MODELS = {
-  "Snoop Dogg": [
+  "Snoop Dogg": new Array(
     {n:"Classic Snoop (+0%)",b:0},{n:"Green Light (+85%)",b:85},{n:"Gold Chain (+70%)",b:70},
     {n:"Platinum Dogg (+65%)",b:65},{n:"Westside Blue (+45%)",b:45},{n:"Cyber Snoop (+55%)",b:55},
     {n:"Gangsta Black (+60%)",b:60},{n:"Lowrider Edition (+50%)",b:50},{n:"Smoke Haze (+35%)",b:35},
     {n:"Red Bandana (+30%)",b:30},{n:"Emerald Boss (+40%)",b:40},{n:"Silver Mic (+20%)",b:20}
-  ],
-  "Plush Pepe": [
+  ),
+  "Plush Pepe": new Array(
     {n:"Classic Green (+0%)",b:0},{n:"Pepe Durov (+130%)",b:130},{n:"Golden Pepe (+115%)",b:115},
     {n:"Bitcoin Pepe (+100%)",b:100},{n:"Matrix Pepe (+90%)",b:90},{n:"X-Ray Pepe (+95%)",b:95},
     {n:"Onyx Black (+105%)",b:105},{n:"Diamond Pepe (+110%)",b:110},{n:"Cyberpunk (+75%)",b:75},
-    {n:"Zombie Pepe (+60%)",b:60},{n:"Samurai Pepe (+55%)",b:55},{n:"Ghost Pepe (+65%)",b:65},
-    {n:"Pink Plush (+35%)",b:35},{n:"Ice Pepe (+40%)",b:40},{n:"Lava Pepe (+40%)",b:40}
-  ],
-  "Durov's Cap": [
+    {n:"Zombie Pepe (+60%)",b:60},{n:"Samurai Pepe (+55%)",b:55},{n:"Ghost Pepe (+65%)",b:65}
+  ),
+  "Durov's Cap": new Array(
     {n:"Classic Black (+0%)",b:0},{n:"Resistance Dog (+120%)",b:120},{n:"Pure Gold (+105%)",b:105},
     {n:"TON Diamond (+100%)",b:100},{n:"Telegram Blue (+70%)",b:70},{n:"Captain White (+65%)",b:65},
-    {n:"Cyber Visor (+60%)",b:60},{n:"Matrix Code (+65%)",b:65},{n:"Crimson Red (+45%)",b:45},
-    {n:"Camo Tactical (+30%)",b:30},{n:"Silver Foil (+25%)",b:25}
-  ],
-  "Scared Cat": [
+    {n:"Cyber Visor (+60%)",b:60},{n:"Matrix Code (+65%)",b:65},{n:"Crimson Red (+45%)",b:45}
+  ),
+  "Scared Cat": new Array(
     {n:"Classic Ginger (+0%)",b:0},{n:"Onyx Black Cat (+85%)",b:85},{n:"Golden Sphinx (+95%)",b:95},
     {n:"Cheshire Neon (+75%)",b:75},{n:"Cyber Cat (+65%)",b:65},{n:"Ghost Kitty (+60%)",b:60},
-    {n:"Diamond Paw (+80%)",b:80},{n:"Alien Cat (+55%)",b:55},{n:"Zombie Cat (+45%)",b:45},
-    {n:"White Persian (+35%)",b:35},{n:"Ice Cat (+30%)",b:30}
-  ],
-  "Precious Peach": [
+    {n:"Diamond Paw (+80%)",b:80},{n:"Alien Cat (+55%)",b:55},{n:"Zombie Cat (+45%)",b:45}
+  ),
+  "Precious Peach": new Array(
     {n:"Classic Peach (+0%)",b:0},{n:"Pure Gold (+95%)",b:95},{n:"Crystal Diamond (+100%)",b:100},
-    {n:"Black Obsidian (+85%)",b:85},{n:"Neon Cyber (+60%)",b:60},{n:"Emerald Jade (+55%)",b:55},
-    {n:"Ruby Red (+50%)",b:50},{n:"Ice Frozen (+35%)",b:35},{n:"Silver Chrome (+25%)",b:25}
-  ],
-  "Vintage Cigar": [
+    {n:"Black Obsidian (+85%)",b:85},{n:"Neon Cyber (+60%)",b:60},{n:"Emerald Jade (+55%)",b:55}
+  ),
+  "Vintage Cigar": new Array(
     {n:"Classic Cuban (+0%)",b:0},{n:"Gold Leaf (+95%)",b:95},{n:"Snoop Green (+85%)",b:85},
-    {n:"Black Onyx (+80%)",b:80},{n:"Diamond Ash (+90%)",b:90},{n:"Cyber Smoke (+60%)",b:60},
-    {n:"Royal Purple (+45%)",b:45},{n:"Silver Foil (+25%)",b:25}
-  ],
-  "Khabib's Papakha": [
+    {n:"Black Onyx (+80%)",b:80},{n:"Diamond Ash (+90%)",b:90},{n:"Cyber Smoke (+60%)",b:60}
+  ),
+  "Khabib's Papakha": new Array(
     {n:"Classic White (+0%)",b:0},{n:"Champion Gold (+100%)",b:100},{n:"Black Dagestan (+85%)",b:85},
-    {n:"Eagle Edition (+75%)",b:75},{n:"Diamond Fleece (+90%)",b:90},{n:"Silver Grey (+35%)",b:35}
-  ]
+    {n:"Eagle Edition (+75%)",b:75},{n:"Diamond Fleece (+90%)",b:90}
+  )
 };
 
-const UNIVERSAL_MODELS = [
+const UNIVERSAL_MODELS = new Array(
   {n:"Обычная модель 3–5% (+0%)",b:0},{n:"Ультра-редкая 0.2% (+150%)",b:150},
   {n:"Легендарная 0.5% (+100%)",b:100},{n:"Эпическая 1% (+60%)",b:60},
   {n:"Редкая 1.5–2% (+30%)",b:30},{n:"Pure Gold / Золото (+105%)",b:105},
@@ -197,7 +192,8 @@ const UNIVERSAL_MODELS = [
   {n:"Cyberpunk / Киберпанк (+65%)",b:65},{n:"Matrix / Матрица (+65%)",b:65},
   {n:"Ghost / Призрак (+60%)",b:60},{n:"Neon / Неон (+45%)",b:45},
   {n:"Ice / Лёд (+35%)",b:35},{n:"Lava / Огонь (+35%)",b:35},{n:"Silver / Серебро (+15%)",b:15}
-];
+);
+
 const GIFTS = new Array(
   "Snoop Dogg","Plush Pepe","Durov's Cap","Scared Cat","Precious Peach","Vintage Cigar",
   "Khabib's Papakha","Algorithm Cup","Intelligence Cup","Heart Locket","Resistance Dog",
@@ -221,7 +217,6 @@ const GIFTS = new Array(
   "Vice Cream","Victory Medal","Whip Cupcake","B-Day Cake","Cookie Heart","Crystal Heart",
   "Gold Bicep","TG Backpack","Statue of Liberty","Redo"
 );
-
 const BGS = new Array(
   {n:"Без фона / Обычный (+0%)",b:0},{n:"Onyx Black (+45%)",b:45},{n:"Black (+40%)",b:40},
   {n:"Midnight Blue (+25%)",b:25},{n:"Cyberpunk (+25%)",b:25},{n:"Satin Gold (+25%)",b:25},
@@ -231,30 +226,53 @@ const BGS = new Array(
   {n:"Navy Blue (+12%)",b:12},{n:"Dark Green (+10%)",b:10},{n:"Mystic Pearl (+10%)",b:10},
   {n:"Silver Blue (+8%)",b:8},{n:"Platinum (+8%)",b:8},{n:"Rose Gold (+8%)",b:8},
   {n:"Amber (+5%)",b:5},{n:"Aquamarine (+5%)",b:5},{n:"Azure Blue (+5%)",b:5},
+  {n:"Battleship Grey (+5%)",b:5},{n:"Berry Red (+5%)",b:5},{n:"Bronze (+5%)",b:5},
+  {n:"Burnt Sienna (+5%)",b:5},{n:"Camo Green (+5%)",b:5},{n:"Cappuccino (+5%)",b:5},
+  {n:"Caramel (+5%)",b:5},{n:"Carmine (+5%)",b:5},{n:"Carrot Juice (+5%)",b:5},
+  {n:"Celtic Blue (+5%)",b:5},{n:"Chestnut (+5%)",b:5},{n:"Chocolate (+5%)",b:5},
   {n:"Cobalt Blue (+5%)",b:5},{n:"Copper (+5%)",b:5},{n:"Coral Red (+5%)",b:5},
-  {n:"Grape (+5%)",b:5},{n:"Gunmetal (+5%)",b:5},{n:"Indigo Dye (+5%)",b:5},
-  {n:"Ivory White (+5%)",b:5},{n:"Jade Green (+5%)",b:5},{n:"Lavender (+5%)",b:5},
-  {n:"Malachite (+5%)",b:5},{n:"Mint Green (+5%)",b:5},{n:"Old Gold (+5%)",b:5},
-  {n:"Olive (+5%)",b:5},{n:"Orange (+5%)",b:5},{n:"Purple (+5%)",b:5},
-  {n:"Sapphire (+5%)",b:5},{n:"Sky Blue (+5%)",b:5},{n:"Turquoise (+5%)",b:5}
+  {n:"Desert Sand (+5%)",b:5},{n:"English Violet (+5%)",b:5},{n:"Fandango (+5%)",b:5},
+  {n:"Feldgrau (+5%)",b:5},{n:"Fire Engine (+5%)",b:5},{n:"French Blue (+5%)",b:5},
+  {n:"French Violet (+5%)",b:5},{n:"Grape (+5%)",b:5},{n:"Gunmetal (+5%)",b:5},
+  {n:"Hunter Green (+5%)",b:5},{n:"Indigo Dye (+5%)",b:5},{n:"Ivory White (+5%)",b:5},
+  {n:"Jade Green (+5%)",b:5},{n:"Khaki Green (+5%)",b:5},{n:"Lavender (+5%)",b:5},
+  {n:"Lemongrass (+5%)",b:5},{n:"Light Olive (+5%)",b:5},{n:"Malachite (+5%)",b:5},
+  {n:"Marine Blue (+5%)",b:5},{n:"Meadow Green (+5%)",b:5},{n:"Mint Green (+5%)",b:5},
+  {n:"Moonstone (+5%)",b:5},{n:"Mustard (+5%)",b:5},{n:"Old Gold (+5%)",b:5},
+  {n:"Olive (+5%)",b:5},{n:"Orange (+5%)",b:5},{n:"Pacific Cyan (+5%)",b:5},
+  {n:"Pacific Green (+5%)",b:5},{n:"Persimmon (+5%)",b:5},{n:"Pine Green (+5%)",b:5},
+  {n:"Pistachio (+5%)",b:5},{n:"Purple (+5%)",b:5},{n:"Ranger Green (+5%)",b:5},
+  {n:"Raspberry (+5%)",b:5},{n:"Rifle Green (+5%)",b:5},{n:"Roman Silver (+5%)",b:5},
+  {n:"Sapphire (+5%)",b:5},{n:"Seal Brown (+5%)",b:5},{n:"Shamrock Green (+5%)",b:5},
+  {n:"Sky Blue (+5%)",b:5},{n:"Steel Grey (+5%)",b:5},{n:"Strawberry (+5%)",b:5},
+  {n:"Tactical Pine (+5%)",b:5},{n:"Tomato (+5%)",b:5},{n:"Turquoise (+5%)",b:5}
 );
 
 const PATS = new Array(
   {n:"Без узора / Обычный (+0%)",b:0},{n:"Bitcoin / BTC (+25%)",b:25},{n:"TON Crystal (+25%)",b:25},
-  {n:"Telegram Plane (+20%)",b:20},{n:"Crown / Корона (+20%)",b:20},{n:"Diamond / Алмаз (+20%)",b:20},
-  {n:"Pepe Frog (+25%)",b:25},{n:"Skull / Череп (+15%)",b:15},{n:"Illuminati / Глаз (+15%)",b:15},
+  {n:"Pepe Frog (+25%)",b:25},{n:"Telegram Plane (+20%)",b:20},{n:"Crown / Корона (+20%)",b:20},
+  {n:"Diamond / Алмаз (+20%)",b:20},{n:"Skull / Череп (+15%)",b:15},{n:"Illuminati / Глаз (+15%)",b:15},
   {n:"Alien / Инопланетянин (+15%)",b:15},{n:"UFO / НЛО (+15%)",b:15},{n:"Dragon / Дракон (+15%)",b:15},
-  {n:"Katana / Мечи (+12%)",b:12},{n:"Cash / Доллар (+12%)",b:12},{n:"Rocket / Ракета (+10%)",b:10},
-  {n:"Fire / Огонь (+10%)",b:10},{n:"Lightning / Молния (+10%)",b:10},{n:"Star / Звезда (+8%)",b:8},
-  {n:"Heart / Сердце (+8%)",b:8},{n:"Ghost / Призрак (+8%)",b:8},{n:"Moon / Луна (+5%)",b:5},
-  {n:"Sun / Солнце (+5%)",b:5},{n:"Clover / Клевер (+5%)",b:5},{n:"Key / Ключ (+5%)",b:5}
+  {n:"Phoenix / Феникс (+15%)",b:15},{n:"Unicorn / Единорог (+15%)",b:15},{n:"Katana / Мечи (+12%)",b:12},
+  {n:"Cash / Доллар (+12%)",b:12},{n:"Money Bag / Мешок (+12%)",b:12},{n:"Rocket / Ракета (+10%)",b:10},
+  {n:"Fire / Огонь (+10%)",b:10},{n:"Lightning / Молния (+10%)",b:10},{n:"Trident / Трезубец (+10%)",b:10},
+  {n:"Star / Звезда (+8%)",b:8},{n:"Heart / Сердце (+8%)",b:8},{n:"Ghost / Призрак (+8%)",b:8},
+  {n:"Wolf / Волк (+8%)",b:8},{n:"Lion / Лев (+8%)",b:8},{n:"Eagle / Орёл (+8%)",b:8},
+  {n:"Shark / Акула (+8%)",b:8},{n:"Octopus / Осьминог (+8%)",b:8},{n:"Moon / Луна (+5%)",b:5},
+  {n:"Sun / Солнце (+5%)",b:5},{n:"Clover / Клевер (+5%)",b:5},{n:"Paw / Лапка (+5%)",b:5},
+  {n:"Cherry / Вишня (+5%)",b:5},{n:"Strawberry / Клубника (+5%)",b:5},{n:"Snowflake / Снежинка (+5%)",b:5},
+  {n:"Music Note / Нота (+5%)",b:5},{n:"Anchor / Якорь (+5%)",b:5},{n:"Compass / Компас (+5%)",b:5},
+  {n:"Key / Ключ (+5%)",b:5},{n:"Hourglass / Часы (+5%)",b:5},{n:"Dice / Кубики (+5%)",b:5},
+  {n:"Chess Knight / Конь (+5%)",b:5},{n:"Sword / Меч (+5%)",b:5},{n:"Shield / Щит (+5%)",b:5},
+  {n:"Planet / Сатурн (+5%)",b:5},{n:"Comet / Комета (+5%)",b:5},{n:"Crystal / Кристалл (+5%)",b:5},
+  {n:"Lotus / Лотос (+5%)",b:5},{n:"Rose / Роза (+5%)",b:5},{n:"Butterfly / Бабочка (+5%)",b:5},
+  {n:"Owl / Сова (+5%)",b:5},{n:"Fox / Лиса (+5%)",b:5},{n:"Cat / Котик (+5%)",b:5},
+  {n:"Dog / Собака (+5%)",b:5},{n:"Infinity / Бесконечность (+5%)",b:5}
 );
 
-function getModelsForGift(g){
-  return GIFT_MODELS[g] ? GIFT_MODELS[g].concat(UNIVERSAL_MODELS) : UNIVERSAL_MODELS;
-}
-let mode = 'ton', feePct = 5, customFee = false, tonRub = 79.0, tonUsd = 0.96, starRub = 1.65;
-let store = JSON.parse(localStorage.getItem('nft_est_v10')) || { ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: '' };
+function getModelsForGift(g){ return GIFT_MODELS[g] ? GIFT_MODELS[g].concat(UNIVERSAL_MODELS) : UNIVERSAL_MODELS; }
+let mode = 'ton', feePct = 5, customFee = false, tonRub = 79.5, tonUsd = 0.96, starRub = 1.65;
+let store = JSON.parse(localStorage.getItem('nft_est_v11')) || { ton: { floor: '', buy: '' }, star: { floor: '', buy: '' }, cfee: '' };
 
 function openPage(p){
   document.getElementById('pgCalc').className = 'page' + (p==='calc' ? ' act' : '');
@@ -266,7 +284,7 @@ function openPage(p){
 
 function renderMods(){
   let q = document.getElementById('qModTab').value.toLowerCase().trim();
-  let all = [];
+  let all = new Array();
   Object.keys(GIFT_MODELS).forEach(g => GIFT_MODELS[g].forEach(m => all.push({g, n:m.n, b:m.b})));
   UNIVERSAL_MODELS.forEach(m => all.push({g:"Любая коллекция", n:m.n, b:m.b}));
   let list = all.filter(x => x.n.toLowerCase().includes(q) || x.g.toLowerCase().includes(q));
@@ -285,14 +303,14 @@ async function fetchRates(){
   const b = document.getElementById('rateBadge');
   b.onclick = () => {
     let v = prompt('Введи свой курс 1 TON в рублях:', tonRub.toFixed(1));
-    if(v && cleanNum(v) > 0){ tonRub = cleanNum(v); tonUsd = tonRub / 82; b.innerText = `1 TON = ${tonRub.toFixed(1)} ₽ ✏️`; calc(); }
+    if(v && cleanNum(v) > 0){ tonRub = cleanNum(v); tonUsd = tonRub / 82.5; b.innerText = `1 TON = ${tonRub.toFixed(1)} ₽ ✏️`; calc(); }
   };
   try {
     const [rTon, rRub] = await Promise.all([
-      fetch('https://okx.com').then(r=>r.json()),
+      fetch('https://binance.com').then(r=>r.json()),
       fetch('https://er-api.com').then(r=>r.json())
     ]);
-    let usd = parseFloat(rTon?.data?.at(0)?.last) || 0.96, usdRub = parseFloat(rRub?.rates?.RUB) || 82.0;
+    let usd = parseFloat(rTon?.price) || 0.96, usdRub = parseFloat(rRub?.rates?.RUB) || 82.5;
     tonUsd = usd; tonRub = usd * usdRub;
     b.innerText = `1 TON = ${tonRub.toFixed(1)} ₽ ($${tonUsd.toFixed(2)})`; calc();
   } catch(e){ b.innerText = `1 TON ≈ ${tonRub} ₽ ($${tonUsd})`; }
@@ -330,19 +348,39 @@ function setFee(p, el){
   calc();
 }
 
-function cleanNum(val){ if(!val) return 0; let s = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, ''), p = s.split('.'); if(p.length > 2) s = p + '.' + p.slice(1).join(''); let n = parseFloat(s); return isNaN(n) || !isFinite(n) ? 0 : n; }
+function cleanNum(val){
+  if(!val) return 0;
+  let s = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  let parts = s.split('.');
+  if(parts.length > 2) s = parts.at(0) + '.' + parts.slice(1).join('');
+  let n = parseFloat(s);
+  return isNaN(n) || !isFinite(n) ? 0 : n;
+}
+
 function fmt(n){ return mode === 'star' ? Math.round(n).toLocaleString('ru-RU') + ' ⭐' : (Math.round(n * 100) / 100).toLocaleString('ru-RU', {maximumFractionDigits:2}) + ' TON'; }
 function toFiat(val){ let r = mode === 'ton' ? val * tonRub : val * starRub, u = mode === 'ton' ? val * tonUsd : (val * starRub) / (tonRub / tonUsd); return `≈ ${Math.round(r).toLocaleString('ru-RU')} ₽ ($${u.toFixed(2)})`; }
 function getNumBonus(n){ if(!n || n <= 0) return 0; let s = String(n); if(n <= 10) return 150; if(n <= 99) return 60; if(/^(\d)\1+$/.test(s)) return 80; if(n % 1000 === 0) return 40; if(s.endsWith('777') || s.endsWith('666') || s.endsWith('000')) return 30; return 0; }
-function setMode(m){ mode = m; document.getElementById('tabTon').className = 'tbtn' + (m==='ton' ? ' act-ton' : ''); document.getElementById('tabStar').className = 'tbtn' + (m==='star' ? ' act-star' : ''); document.getElementById('lblFloor').innerText = m==='ton' ? 'Флор (TON)' : 'Флор (Stars)'; document.getElementById('uFloor').innerText = m==='ton' ? 'TON' : '⭐'; document.getElementById('uBuy').innerText = m==='ton' ? 'TON' : '⭐'; document.getElementById('inpFloor').value = store[m].floor; document.getElementById('inpBuy').value = store[m].buy; calc(); }
-function saveCalc(){ store[mode].floor = document.getElementById('inpFloor').value; store[mode].buy = document.getElementById('inpBuy').value; if(customFee) store.cfee = document.getElementById('inpFee').value; localStorage.setItem('nft_est_v10', JSON.stringify(store)); calc(); }
-function resetVals(){ store[mode] = { floor: '', buy: '' }; localStorage.setItem('nft_est_v10', JSON.stringify(store)); document.getElementById('inpFloor').value = ''; document.getElementById('inpBuy').value = ''; calc(); }
+
+function setMode(m){
+  mode = m;
+  document.getElementById('tabTon').className = 'tbtn' + (m==='ton' ? ' act-ton' : '');
+  document.getElementById('tabStar').className = 'tbtn' + (m==='star' ? ' act-star' : '');
+  document.getElementById('lblFloor').innerText = m==='ton' ? 'Флор (TON)' : 'Флор (Stars)';
+  document.getElementById('uFloor').innerText = m==='ton' ? 'TON' : '⭐';
+  document.getElementById('uBuy').innerText = m==='ton' ? 'TON' : '⭐';
+  document.getElementById('inpFloor').value = store[m].floor;
+  document.getElementById('inpBuy').value = store[m].buy;
+  calc();
+}
+
+function saveCalc(){ store[mode].floor = document.getElementById('inpFloor').value; store[mode].buy = document.getElementById('inpBuy').value; if(customFee) store.cfee = document.getElementById('inpFee').value; localStorage.setItem('nft_est_v11', JSON.stringify(store)); calc(); }
+function resetVals(){ store[mode] = { floor: '', buy: '' }; localStorage.setItem('nft_est_v11', JSON.stringify(store)); document.getElementById('inpFloor').value = ''; document.getElementById('inpBuy').value = ''; calc(); }
 
 function calc(){
   let fl = cleanNum(document.getElementById('inpFloor').value), buy = cleanNum(document.getElementById('inpBuy').value);
   let activeFee = customFee ? Math.min(99, cleanNum(document.getElementById('inpFee').value)) : feePct;
   document.getElementById('feeLbl').innerText = activeFee + '%'; document.getElementById('resFeeP').innerText = activeFee;
-  let mOpt = document.getElementById('selMod').selectedOptions?.at(0);
+  let mOpt = document.getElementById('selMod').selectedOptions?.item(0);
   let bMod = mOpt ? cleanNum(mOpt.getAttribute('data-b')) : 0;
   let totalPct = bMod + getNumBonus(parseInt(document.getElementById('inpNum').value)) + cleanNum(document.getElementById('selBg').value) + cleanNum(document.getElementById('selPat').value) + (document.getElementById('chkMono').checked ? 35 : 0);
   document.getElementById('attrBonusLbl').innerText = '+' + totalPct + '%';
